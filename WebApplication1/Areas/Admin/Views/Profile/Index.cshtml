@@ -1,0 +1,400 @@
+@model WebApplication1.Areas.Admin.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    ViewData["ActivePage"] = WebApplication1.Helpers.ManageNavPages.Index;
+}
+
+<style>
+    .manage-container {
+        min-height: 80vh;
+        padding: 2rem 0;
+    }
+
+    .manage-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .manage-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .manage-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, #dc3545, #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .manage-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .manage-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: #dc3545;
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+        outline: none;
+    }
+
+    .form-control-custom:disabled {
+        background-color: #f8f9fa;
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .btn-manage {
+        background: linear-gradient(135deg, #dc3545, #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-manage:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+    }
+
+    .info-badge {
+        background: linear-gradient(135deg, #ffe0e0 0%, #ffcccc 100%);
+        border: 2px solid #dc3545;
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #dc3545;
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<div class="content p-0">
+    <div class="container mt-4 mb-4">
+        <h1>Cài đặt tài khoản</h1>
+        <div>
+            <h2>Thay đổi cài đặt tài khoản của bạn</h2>
+            <hr />
+            <div class="row">
+                <div class="col-md-3">
+                    <partial name="_ManageNav" />
+                </div>
+                <div class="col-md-9">
+                    <div class="manage-container">
+                        <div class="manage-card">
+                            <div class="manage-header">
+                                <div class="manage-icon">
+                                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                </div>
+                                <h1 class="manage-title">Thông Tin Cá Nhân</h1>
+                                <p class="manage-subtitle">Quản lý thông tin tài khoản của bạn</p>
+                            </div>
+
+                            <form id="profileForm" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="Id" />
+                                <input type="hidden" asp-for="Email" name="Email" />
+                                <input type="hidden" asp-for="UserName" name="UserName" />
+                                <input type="hidden" asp-for="CreatedAt" name="CreatedAt" />
+
+                                <div class="form-group-custom">
+                                    <label asp-for="UserName" class="form-label-custom">
+                                        <i class="fa-solid fa-at" aria-hidden="true"></i>
+                                        Tên đăng nhập
+                                    </label>
+                                    <div class="info-badge">
+                                        <i class="fa-solid fa-info-circle" aria-hidden="true"></i>
+                                        Tên đăng nhập không thể thay đổi
+                                    </div>
+                                    <input asp-for="UserName" class="form-control form-control-custom" placeholder="Tên đăng nhập" disabled />
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="FullName" class="form-label-custom">
+                                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                        <span class="text-danger">*</span> Họ và tên
+                                    </label>
+                                    <input asp-for="FullName" class="form-control form-control-custom" id="FullName" 
+                                           placeholder="Nhập họ và tên" 
+                                           maxlength="50"
+                                           required />
+                                    <span asp-validation-for="FullName" class="text-danger"></span>
+                                    <small class="form-text text-muted">Họ tên không được để trống và không được vượt quá 50 ký tự</small>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label asp-for="PhoneNumber" class="form-label-custom">
+                                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                        Số điện thoại
+                                    </label>
+                                    <input asp-for="PhoneNumber" class="form-control form-control-custom" id="PhoneNumber" 
+                                           type="tel"
+                                           placeholder="Nhập số điện thoại (ví dụ: 0912345678)" 
+                                           maxlength="20" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                    <small class="form-text text-muted">Số điện thoại Việt Nam (10-11 chữ số, ví dụ: 0912345678 hoặc +84912345678)</small>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <button type="submit" class="btn btn-manage">
+                                        <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Lưu Thông Tin
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function () {
+            // Regex patterns
+            var phoneRegex = /^(0|\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-6|8|9]|9[0-4|6-9])[0-9]{7}$/;
+
+            // Real-time validation cho Họ tên - kiểm tra không được để trống và không quá 50 ký tự
+            $('#FullName').on('blur', function() {
+                var fullName = $(this).val().trim();
+                var errorSpan = $(this).next('.text-danger');
+                
+                // Clear previous errors
+                errorSpan.text('');
+                $(this).removeClass('is-invalid is-valid');
+                
+                // Kiểm tra không được để trống
+                if (!fullName) {
+                    errorSpan.text('Họ tên không được để trống');
+                    $(this).addClass('is-invalid');
+                    return;
+                }
+                
+                // Kiểm tra độ dài tối đa 50 ký tự
+                if (fullName.length > 50) {
+                    errorSpan.text('Họ tên không được vượt quá 50 ký tự');
+                    $(this).addClass('is-invalid');
+                    return;
+                }
+                
+                // Validation thành công
+                errorSpan.text('');
+                $(this).removeClass('is-invalid').addClass('is-valid');
+            });
+
+            // Real-time validation cho Số điện thoại
+            $('#PhoneNumber').on('blur', function() {
+                var phoneNumber = $(this).val().trim();
+                var errorSpan = $(this).next('.text-danger');
+                
+                // Số điện thoại là optional, nhưng nếu có thì phải hợp lệ
+                if (phoneNumber) {
+                    // Loại bỏ khoảng trắng và ký tự đặc biệt để kiểm tra
+                    var cleanedPhone = phoneNumber.replace(/\s+/g, '').replace(/-/g, '').replace(/\./g, '');
+                    
+                    if (cleanedPhone.length < 10 || cleanedPhone.length > 11) {
+                        errorSpan.text('Số điện thoại phải có 10 hoặc 11 chữ số');
+                        $(this).addClass('is-invalid');
+                        return;
+                    }
+                    
+                    if (!phoneRegex.test(cleanedPhone)) {
+                        errorSpan.text('Số điện thoại không hợp lệ. Vui lòng nhập đúng định dạng (ví dụ: 0912345678)');
+                        $(this).addClass('is-invalid');
+                        return;
+                    }
+                    
+                    errorSpan.text('');
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                } else {
+                    // Nếu để trống thì không có lỗi (optional)
+                    errorSpan.text('');
+                    $(this).removeClass('is-invalid is-valid');
+                }
+            });
+
+            // Clear validation classes khi user bắt đầu nhập
+            $('#FullName, #PhoneNumber').on('input', function() {
+                $(this).removeClass('is-invalid is-valid');
+            });
+
+            $('#profileForm').on('submit', function (e) {
+                e.preventDefault();
+
+                // Validate Họ tên - kiểm tra không được để trống và không quá 50 ký tự
+                var fullName = $('#FullName').val().trim();
+                
+                if (!fullName) {
+                    $('#FullName').addClass('is-invalid');
+                    $('#FullName').next('.text-danger').text('Họ tên không được để trống');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Họ tên không được để trống'
+                    });
+                    return;
+                }
+                
+                if (fullName.length > 50) {
+                    $('#FullName').addClass('is-invalid');
+                    $('#FullName').next('.text-danger').text('Họ tên không được vượt quá 50 ký tự');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Họ tên không được vượt quá 50 ký tự'
+                    });
+                    return;
+                }
+
+                // Validate Số điện thoại (nếu có)
+                var phoneNumber = $('#PhoneNumber').val().trim();
+                var phoneError = '';
+                
+                if (phoneNumber) {
+                    var cleanedPhone = phoneNumber.replace(/\s+/g, '').replace(/-/g, '').replace(/\./g, '');
+                    
+                    if (cleanedPhone.length < 10 || cleanedPhone.length > 11) {
+                        phoneError = 'Số điện thoại phải có 10 hoặc 11 chữ số';
+                    } else if (!phoneRegex.test(cleanedPhone)) {
+                        phoneError = 'Số điện thoại không hợp lệ. Vui lòng nhập đúng định dạng (ví dụ: 0912345678)';
+                    }
+                    
+                    if (phoneError) {
+                        $('#PhoneNumber').addClass('is-invalid');
+                        $('#PhoneNumber').next('.text-danger').text(phoneError);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: phoneError
+                        });
+                        return;
+                    }
+                }
+
+                // Lấy dữ liệu từ form (sử dụng biến đã validate)
+                var formData = {
+                    Id: $('#Id').val(),
+                    Email: $('#Email').val(),
+                    UserName: $('#UserName').val(),
+                    FullName: fullName,
+                    PhoneNumber: phoneNumber || '',
+                    CreatedAt: $('#CreatedAt').val(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                };
+
+                // Log để debug
+                console.log('Form data to send:', formData);
+
+                // Disable button để tránh double submit
+                var submitBtn = $(this).find('button[type="submit"]');
+                submitBtn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang cập nhật...');
+
+                $.ajax({
+                    url: '@Url.Action("Update", "Profile", new { area = "Admin" })',
+                    type: 'POST',
+                    data: formData,
+                    dataType: 'json',
+                    traditional: true,
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            // Hiển thị lỗi chi tiết nếu có
+                            var errorMessage = response.message;
+                            if (response.errors && response.errors.length > 0) {
+                                errorMessage += '\n' + response.errors.join('\n');
+                            }
+                            
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: errorMessage
+                            });
+                            
+                            // Re-enable button
+                            submitBtn.prop('disabled', false).html('<i class="fa-solid fa-save me-2"></i>Cập Nhật');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error:', error);
+                        console.error('Response:', xhr.responseText);
+                        
+                        var errorMessage = 'Đã xảy ra lỗi khi cập nhật thông tin. Vui lòng thử lại sau.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: errorMessage
+                        });
+                        
+                        // Re-enable button
+                        submitBtn.prop('disabled', false).html('<i class="fa-solid fa-save me-2"></i>Cập Nhật');
+                    }
+                });
+            });
+        });
+    </script>
+}
+

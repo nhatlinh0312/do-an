@@ -1,0 +1,118 @@
+﻿@{
+    // Tự động chọn layout dựa trên role của user
+    var isAdmin = User.IsInRole("Admin") || User.IsInRole("Staff");
+
+    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
+    {
+        Layout = parentLayout.ToString();
+    }
+    else if (isAdmin)
+    {
+        // Nếu là Admin hoặc Staff, dùng Admin Layout
+        Layout = "/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        // User thường dùng layout gốc
+        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
+    }
+}
+
+<style>
+    .account-settings-container {
+        min-height: 80vh;
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        margin: -2rem -15px;
+        padding: 3rem 15px;
+    }
+
+    .account-settings-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .account-settings-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #ce010b 0%, #ff6b6b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .account-settings-subtitle {
+        color: #6c757d;
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+
+    .account-settings-content {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .account-nav-wrapper {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+    }
+
+    .account-content-wrapper {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        padding: 2.5rem;
+        min-height: 500px;
+    }
+
+    @@media (max-width: 768px) {
+        .account-nav-wrapper {
+            position: relative;
+            top: 0;
+            margin-bottom: 2rem;
+        }
+
+        .account-settings-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<div class="account-settings-container">
+    <div class="container">
+        <div class="account-settings-header">
+            <h1 class="account-settings-title">
+                <i class="fa-solid fa-gear me-2"></i>Cài Đặt Tài Khoản
+            </h1>
+            <p class="account-settings-subtitle">Quản lý và cập nhật thông tin tài khoản của bạn</p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-3 col-md-4">
+                <div class="account-nav-wrapper">
+                    <partial name="_ManageNav" />
+                </div>
+            </div>
+            <div class="col-lg-9 col-md-8">
+                <div class="account-content-wrapper">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

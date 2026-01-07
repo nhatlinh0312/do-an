@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.vscode-dotnet-runtime",
+    "formulahendry.dotnet-test-explorer",
+    "jchannon.csharpextensions",
+    "kreativ-software.csharpextensions",
+    "adrianwilczynski.namespace",
+    "josefpihrt-vscode.roslynator",
+    "kreativ-software.csharpextensions"
+  ]
+}
+

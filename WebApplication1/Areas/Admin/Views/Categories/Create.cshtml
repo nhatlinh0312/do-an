@@ -1,0 +1,88 @@
+﻿@model WebApplication1.Areas.Admin.ViewModels.CategoryViewModel
+
+@{
+    ViewData["Title"] = "Tạo Danh Mục Mới";
+}
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Tạo Danh Mục Mới</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form asp-action="Create" method="post" id="categoryCreateForm">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Name" class="control-label">Tên danh mục</label>
+                                        <input asp-for="Name" class="form-control" />
+                                        <span asp-validation-for="Name" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Slug" class="control-label">Đường dẫn (Slug)</label>
+                                        <input asp-for="Slug" class="form-control" />
+                                        <span asp-validation-for="Slug" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Description" class="control-label">Mô tả</label>
+                                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="DisplayOrder" class="control-label">Thứ tự hiển thị</label>
+                                        <input asp-for="DisplayOrder" class="form-control" type="number" min="1" value="@ViewBag.NextDisplayOrder" />
+                                        <small class="form-text text-muted">Số càng nhỏ, danh mục càng hiển thị trước. Mặc định: @ViewBag.NextDisplayOrder</small>
+                                        <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-check mb-3 d-flex align-items-end">
+                                        <div>
+                                            <input class="form-check-input" type="checkbox" asp-for="IsActive" checked />
+                                            <label class="form-check-label" asp-for="IsActive">Hoạt động</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Tạo mới</button>
+                                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/admin-slug.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AdminSlug.initSlugAutoSync({
+                source: '#Name',
+                target: '#Slug',
+                form: '#categoryCreateForm'
+            });
+        });
+    </script>
+}

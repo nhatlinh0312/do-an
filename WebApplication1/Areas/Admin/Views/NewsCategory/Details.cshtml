@@ -1,0 +1,92 @@
+@model WebApplication1.Areas.Admin.ViewModels.NewsCategoryViewModel
+
+@{
+    ViewData["Title"] = "Chi Tiết Danh Mục";
+}
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-semibold">Chi Tiết Danh Mục</h5>
+            <p class="mb-0 text-muted">Xem thông tin chi tiết và danh sách tin tức</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="NewsCategory" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                <i class="fa-solid fa-pen me-1"></i> Chỉnh sửa
+            </a>
+            <a asp-area="Admin" asp-controller="NewsCategory" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="px-5 py-4">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0 rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="text-muted fw-semibold mb-1">Tên danh mục</label>
+                                <div class="fw-semibold fs-5">@Model.Name</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted fw-semibold mb-1">Slug</label>
+                                <div><code>@Model.Slug</code></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="text-muted fw-semibold mb-1">Mô tả</label>
+                                <div>@(string.IsNullOrEmpty(Model.Description) ? "Chưa có mô tả" : Model.Description)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-muted fw-semibold mb-1">Thứ tự hiển thị</label>
+                                <div><span class="badge bg-secondary-subtle text-dark">@Model.DisplayOrder</span></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-muted fw-semibold mb-1">Trạng thái</label>
+                                <div>
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success">Kích hoạt</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">Vô hiệu hóa</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-muted fw-semibold mb-1">Số tin tức</label>
+                                <div><span class="badge bg-info-subtle text-info">@Model.NewsCount</span></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted fw-semibold mb-1">Ngày tạo</label>
+                                <div>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted fw-semibold mb-1">Cập nhật lần cuối</label>
+                                <div>@(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật")</div>
+                            </div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="col-md-6">
+                                    <label class="text-muted fw-semibold mb-1">Tạo bởi</label>
+                                    <div>@(!string.IsNullOrEmpty(Model.CreatedByName) ? Model.CreatedByName : "-")</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted fw-semibold mb-1">Cập nhật bởi</label>
+                                    <div>@(!string.IsNullOrEmpty(Model.UpdatedByName) ? Model.UpdatedByName : "-")</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="text-muted fw-semibold mb-1">Xóa bởi</label>
+                                    <div class="text-danger">@(!string.IsNullOrEmpty(Model.DeletedByName) ? Model.DeletedByName : "-")</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

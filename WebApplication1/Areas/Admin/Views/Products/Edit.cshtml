@@ -1,0 +1,738 @@
+﻿@model WebApplication1.Areas.Admin.ViewModels.ProductViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Sản Phẩm";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Chỉnh Sửa Sản Phẩm</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form id="editProductForm" method="post" enctype="multipart/form-data" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Name" class="control-label">Tên sản phẩm</label>
+                                        <input asp-for="Name" class="form-control" />
+                                        <span asp-validation-for="Name" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Slug" class="control-label"></label>
+                                        <input asp-for="Slug" class="form-control" />
+                                        <span asp-validation-for="Slug" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Description" class="control-label">Mô tả</label>
+                                <textarea asp-for="Description" id="descriptionEditor" class="form-control" rows="10"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                                <small class="form-text text-muted">Sử dụng CKEditor để soạn mô tả sản phẩm với định dạng phong phú</small>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Price" class="control-label">Giá</label>
+                                        <input type="text" name="Price" class="form-control" id="priceInput" data-val="false"
+                                            value="@String.Format("{0:N0}", Model.Price)" 
+                                            placeholder="Nhập giá (VD: 999999)" />
+                                        <span asp-validation-for="Price" class="text-danger" style="display:none;"></span>
+                                        <div id="priceError" class="text-danger" style="display:none;"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="DiscountPrice" class="control-label">Giá sau khi giảm</label>
+                                        <input type="text" name="DiscountPrice" class="form-control" id="discountPriceInput" data-val="false"
+                                            value="@(Model.DiscountPrice.HasValue ? String.Format("{0:N0}", Model.DiscountPrice.Value) : "")" 
+                                            placeholder="Nhập giá giảm (VD: 899999)" />
+                                        <span asp-validation-for="DiscountPrice" class="text-danger" style="display:none;"></span>
+                                        <div id="discountPriceError" class="invalid-feedback d-none">
+                                            Giá sau khi giảm không được lớn hơn giá gốc
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Stock" class="control-label">Tồn kho</label>
+                                        <input type="text" name="Stock" class="form-control" id="stockInput" data-val="false"
+                                            value="@Model.Stock" 
+                                            placeholder="Nhập số lượng" />
+                                        <span asp-validation-for="Stock" class="text-danger" style="display:none;"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Brand" class="control-label">Thương hiệu</label>
+                                        <input asp-for="Brand" class="form-control" />
+                                        <span asp-validation-for="Brand" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Weight" class="control-label">Trọng lượng</label>
+                                        <input asp-for="Weight" class="form-control" />
+                                        <span asp-validation-for="Weight" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="GripSize" class="control-label">Kích thước tay cầm</label>
+                                        <input asp-for="GripSize" class="form-control" />
+                                        <span asp-validation-for="GripSize" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Material" class="control-label">Chất liệu</label>
+                                <input asp-for="Material" class="form-control" />
+                                <span asp-validation-for="Material" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Colors" class="control-label">Màu sắc (không bắt buộc)</label>
+                                <input asp-for="Colors" class="form-control" placeholder="#ff00ff,#a832ff,#ffe680,#000000" />
+                                <span asp-validation-for="Colors" class="text-danger"></span>
+                                <small class="form-text text-muted">
+                                    Nhập danh sách mã màu hex, cách nhau bằng dấu phẩy. Nếu để trống, phần màu sắc sẽ không hiển thị ở trang khách hàng.
+                                </small>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="CategoryId" class="control-label">Phân loại</label>
+                                <select asp-for="CategoryId" class="form-control"
+                                    asp-items="ViewBag.CategoryId"></select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group form-check mb-3">
+                                <input class="form-check-input" type="checkbox" asp-for="IsFeatured" />
+                                <label class="form-check-label" asp-for="IsFeatured">Lên xu hướng</label>
+                            </div>
+
+                            @*   <div class="form-group mb-3">
+                                <label asp-for="ViewCount" class="control-label"></label>
+                                <input asp-for="ViewCount" class="form-control" />
+                                <span asp-validation-for="ViewCount" class="text-danger"></span>
+                            </div> *@
+
+                            @* <div class="form-group mb-3">
+                                <label asp-for="CreatedAt" class="control-label"></label>
+                                <input asp-for="CreatedAt" class="form-control" readonly />
+                            </div> *@
+
+                            <!-- Existing Images Section -->
+                            <div class="form-group mb-4">
+                                <label class="control-label fw-bold">Hình ảnh hiện tại</label>
+                                @if (Model.ProductImages != null && Model.ProductImages.Any())
+                                {
+                                    <div class="row" id="existing-images">
+                                        @foreach (var image in Model.ProductImages.OrderBy(i => i.DisplayOrder))
+                                        {
+                                            <div class="col-md-3 mb-3" data-image-id="@image.Id">
+                                                <div class="card">
+                                                    <img src="@image.ImageUrl" class="card-img-top" alt="@image.AltText"
+                                                        style="height: 200px; object-fit: cover;">
+                                                    <div class="card-body p-2">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <small class="text-muted">Thứ tự: @image.DisplayOrder</small>
+                                                            @if (image.IsPrimary)
+                                                            {
+                                                                <span class="badge bg-primary">Chính</span>
+                                                            }
+                                                            <button type="button" class="btn btn-danger btn-sm"
+                                                                onclick="deleteImage(@image.Id)">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">Chưa có hình ảnh nào</p>
+                                }
+                            </div>
+
+                            <!-- Hidden field to store deleted image IDs -->
+                            <input type="hidden" id="imagesToDelete" name="ImagesToDelete" value="" />
+
+                            <!-- New Images Upload Section -->
+                            <div class="form-group mb-4">
+                                <label class="control-label fw-bold">Thêm hình ảnh mới</label>
+                                <input type="file" name="NewImages" class="form-control" accept="image/*" multiple />
+                                <small class="form-text text-muted">Chọn nhiều hình ảnh để thêm vào sản phẩm</small>
+                            </div>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <hr class="my-4" />
+                                <h6 class="text-muted mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Thông tin Audit (Chỉ Admin)
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="control-label text-muted small">Tạo bởi</label>
+                                            <div class="form-control-plaintext">
+                                                @if (!string.IsNullOrEmpty(Model.CreatedByName))
+                                                {
+                                                    <span>@Model.CreatedByName</span>
+                                                    <small class="text-muted d-block">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="control-label text-muted small">Cập nhật bởi</label>
+                                            <div class="form-control-plaintext">
+                                                @if (!string.IsNullOrEmpty(Model.UpdatedByName))
+                                                {
+                                                    <span>@Model.UpdatedByName</span>
+                                                    @if (Model.UpdatedAt.HasValue)
+                                                    {
+                                                        <small class="text-muted d-block">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="control-label text-muted small">Xóa bởi</label>
+                                            <div class="form-control-plaintext">
+                                                @if (!string.IsNullOrEmpty(Model.DeletedByName))
+                                                {
+                                                    <span class="text-danger">@Model.DeletedByName</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="~/js/admin-slug.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+    <script>
+        // Tắt client-side validation cho các trường số (Price, DiscountPrice, Stock)
+        // Vì chúng ta xử lý validation ở server-side sau khi parse
+        $(document).ready(function() {
+            // Xóa data-val attributes để tắt jQuery validation
+            $('#priceInput, #discountPriceInput, #stockInput').each(function() {
+                $(this).removeAttr('data-val');
+                $(this).removeAttr('data-val-number');
+                $(this).removeAttr('data-val-required');
+            });
+        });
+
+        // Khởi tạo CKEditor 5 cho mô tả sản phẩm
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        
+        ClassicEditor
+            .create(document.querySelector('#descriptionEditor'), {
+                toolbar: {
+                    items: [
+                        'heading', '|',
+                        'bold', 'italic', '|',
+                        'numberedList', 'bulletedList', '|',
+                        'link', 'insertTable', '|',
+                        'blockQuote', '|',
+                        'undo', 'redo'
+                    ],
+                    shouldNotGroupWhenFull: true
+                },
+                heading: {
+                    options: [
+                        { model: 'paragraph', title: 'Đoạn văn', class: 'ck-heading_paragraph' },
+                        { model: 'heading1', view: 'h1', title: 'Tiêu đề 1', class: 'ck-heading_heading1' },
+                        { model: 'heading2', view: 'h2', title: 'Tiêu đề 2', class: 'ck-heading_heading2' },
+                        { model: 'heading3', view: 'h3', title: 'Tiêu đề 3', class: 'ck-heading_heading3' }
+                    ]
+                },
+                language: 'vi',
+                // Cấu hình xử lý paste để loại bỏ font và style không mong muốn
+                pasteFromOffice: {
+                    enabled: true,
+                    forcePlainText: false
+                },
+                // Loại bỏ các thuộc tính không cần thiết khi paste
+                htmlSupport: {
+                    allow: [
+                        {
+                            name: /.*/,
+                            attributes: true,
+                            classes: true,
+                            styles: false // Không cho phép inline styles
+                        }
+                    ]
+                },
+                table: {
+                    contentToolbar: [
+                        'tableColumn',
+                        'tableRow',
+                        'mergeTableCells',
+                        'tableCellProperties',
+                        'tableProperties'
+                    ]
+                },
+                link: {
+                    decorators: {
+                        openInNewTab: {
+                            mode: 'manual',
+                            label: 'Mở trong tab mới',
+                            attributes: {
+                                target: '_blank',
+                                rel: 'noopener noreferrer'
+                            }
+                        }
+                    }
+                }
+            })
+            .then(editor => {
+                window.descriptionEditor = editor;
+
+                // Hàm helper để làm sạch HTML - loại bỏ font và style không mong muốn
+                function cleanPastedHTML(html) {
+                    if (!html) return html;
+                    
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+                    
+                    // Loại bỏ các thuộc tính font từ tất cả các phần tử
+                    const allElements = tempDiv.querySelectorAll('*');
+                    allElements.forEach(el => {
+                        // Loại bỏ các thuộc tính font
+                        el.removeAttribute('font-family');
+                        el.removeAttribute('font-size');
+                        el.removeAttribute('color');
+                        el.removeAttribute('face');
+                        el.removeAttribute('font-weight');
+                        el.removeAttribute('font-style');
+                        
+                        // Xử lý style - loại bỏ các thuộc tính font
+                        if (el.hasAttribute('style')) {
+                            const style = el.getAttribute('style');
+                            const cleanedStyle = style
+                                .split(';')
+                                .filter(prop => {
+                                    const trimmed = prop.trim();
+                                    if (!trimmed) return false;
+                                    const key = trimmed.split(':')[0].trim().toLowerCase();
+                                    return !['font-family', 'font-size', 'color', 'font-weight', 'font-style', 'text-decoration'].includes(key);
+                                })
+                                .join(';');
+                            
+                            if (cleanedStyle.trim()) {
+                                el.setAttribute('style', cleanedStyle);
+                            } else {
+                                el.removeAttribute('style');
+                            }
+                        }
+                    });
+                    
+                    return tempDiv.innerHTML;
+                }
+
+                // Lắng nghe sự kiện paste trên editor element
+                const editorElement = editor.ui.getEditableElement();
+                let pasteTimeout = null;
+                
+                editorElement.addEventListener('paste', function() {
+                    // Đợi một chút để CKEditor xử lý paste xong
+                    if (pasteTimeout) clearTimeout(pasteTimeout);
+                    pasteTimeout = setTimeout(() => {
+                        const currentData = editor.getData();
+                        const cleanedData = cleanPastedHTML(currentData);
+                        
+                        // Chỉ cập nhật nếu có thay đổi
+                        if (cleanedData !== currentData) {
+                            editor.setData(cleanedData);
+                        }
+                    }, 200);
+                }, true);
+
+                // Cấu hình upload adapter cho ảnh
+                editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+                    return {
+                        upload: () => {
+                            return new Promise((resolve, reject) => {
+                                loader.file.then(file => {
+                                    const formData = new FormData();
+                                    formData.append('file', file);
+
+                                    fetch('/Admin/Products/UploadImage', {
+                                        method: 'POST',
+                                        headers: {
+                                            'RequestVerificationToken': token
+                                        },
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.success) {
+                                                resolve({ default: data.url });
+                                            } else {
+                                                reject(data.message || 'Upload không thành công');
+                                            }
+                                        })
+                                        .catch(error => {
+                                            console.error('Upload error:', error);
+                                            reject('Lỗi khi upload ảnh');
+                                        });
+                                });
+                            });
+                        },
+                        abort: () => {
+                            // Hủy upload nếu cần
+                        }
+                    };
+                };
+
+                // Lưu nội dung khi thay đổi
+                editor.model.document.on('change:data', () => {
+                    editor.updateSourceElement();
+                });
+            })
+            .catch(error => {
+                console.error('CKEditor initialization error:', error);
+            });
+    </script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            AdminSlug.initSlugAutoSync({
+                source: '#Name',
+                target: '#Slug',
+                form: '#editProductForm'
+            });
+            const priceInput = document.getElementById('priceInput');
+            const discountPriceInput = document.getElementById('discountPriceInput');
+            const stockInput = document.getElementById('stockInput');
+            const discountPriceError = document.getElementById('discountPriceError');
+            const submitButton = document.querySelector('#editProductForm button[type="submit"]');
+
+            // Hàm format số với dấu chấm phân cách (VD: 999999 -> 999.999)
+            function formatNumberWithDots(value) {
+                // Bỏ tất cả ký tự không phải số
+                const numbers = value.replace(/\D/g, "");
+                if (!numbers) return "";
+                
+                // Thêm dấu chấm phân cách mỗi 3 chữ số từ phải sang trái
+                return numbers.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            }
+
+            // Format ban đầu cho Price
+            if (priceInput && priceInput.value) {
+                const cleanValue = priceInput.value.replace(/\D/g, "");
+                if (cleanValue) {
+                    priceInput.value = formatNumberWithDots(cleanValue);
+                }
+            }
+
+            // Format ban đầu cho DiscountPrice
+            if (discountPriceInput && discountPriceInput.value) {
+                const cleanValue = discountPriceInput.value.replace(/\D/g, "");
+                if (cleanValue) {
+                    discountPriceInput.value = formatNumberWithDots(cleanValue);
+                }
+            }
+
+            // Format ban đầu cho Stock
+            if (stockInput && stockInput.value) {
+                const cleanValue = stockInput.value.replace(/\D/g, "");
+                if (cleanValue) {
+                    stockInput.value = formatNumberWithDots(cleanValue);
+                }
+            }
+
+            // Format khi nhập cho Price
+            if (priceInput) {
+                priceInput.addEventListener("input", function () {
+                    const cleanValue = this.value.replace(/\D/g, "");
+                    if (cleanValue) {
+                        this.value = formatNumberWithDots(cleanValue);
+                    } else {
+                        this.value = "";
+                    }
+                    validateDiscountPrice();
+                });
+            }
+
+            // Format khi nhập cho DiscountPrice
+            if (discountPriceInput) {
+                discountPriceInput.addEventListener("input", function () {
+                    const cleanValue = this.value.replace(/\D/g, "");
+                    if (cleanValue) {
+                        this.value = formatNumberWithDots(cleanValue);
+                    } else {
+                        this.value = "";
+                    }
+                    validateDiscountPrice();
+                });
+            }
+
+            // Format khi nhập cho Stock
+            if (stockInput) {
+                stockInput.addEventListener("input", function () {
+                    const cleanValue = this.value.replace(/\D/g, "");
+                    if (cleanValue) {
+                        this.value = formatNumberWithDots(cleanValue);
+                    } else {
+                        this.value = "";
+                    }
+                });
+            }
+
+            function validateDiscountPrice() {
+                const priceValue = parseInt(priceInput.value.replace(/\D/g, "") || 0);
+                const discountPriceValue = parseInt(discountPriceInput.value.replace(/\D/g, "") || 0);
+
+                if (discountPriceValue > 0 && discountPriceValue > priceValue) {
+                    discountPriceInput.classList.add('is-invalid');
+                    discountPriceError.classList.remove('d-none');
+                    discountPriceError.classList.add('d-block');
+                    submitButton.disabled = true;
+                } else {
+                    discountPriceInput.classList.remove('is-invalid');
+                    discountPriceError.classList.remove('d-block');
+                    discountPriceError.classList.add('d-none');
+                    submitButton.disabled = false;
+                }
+            }
+        });
+
+
+
+
+        let imagesToDelete = [];
+
+        function deleteImage(imageId) {
+            Swal.fire({
+                title: 'Xóa hình ảnh?',
+                text: 'Bạn có chắc chắn muốn xóa hình ảnh này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#dc3545'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    imagesToDelete.push(imageId);
+                    document.getElementById('imagesToDelete').value = imagesToDelete.join(',');
+
+                    const imageCard = document.querySelector(`[data-image-id="${imageId}"]`);
+                    if (imageCard) {
+                        imageCard.style.opacity = '0.3';
+                        imageCard.style.pointerEvents = 'none';
+
+                        const cardBody = imageCard.querySelector('.card-body');
+                        if (cardBody && !cardBody.querySelector('.badge-danger')) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-danger ms-2';
+                            badge.textContent = 'Sẽ xóa';
+                            cardBody.querySelector('.d-flex').appendChild(badge);
+                        }
+                    }
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Đã đánh dấu xóa!',
+                        text: 'Hình ảnh sẽ bị xóa VĨNH VIỄN (bao gồm cả trên Cloudinary) khi bạn lưu thay đổi. Hành động này không thể hoàn tác!',
+                        timer: 3000,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        document.getElementById('editProductForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Đảm bảo CKEditor đã lưu nội dung vào textarea
+            if (window.descriptionEditor) {
+                window.descriptionEditor.updateSourceElement();
+            }
+
+            // 💡 Làm sạch dữ liệu số trước khi gửi (bỏ dấu chấm/phẩy phân cách)
+            const priceInput = document.getElementById('priceInput');
+            const discountPriceInput = document.getElementById('discountPriceInput');
+            const stockInput = document.getElementById('stockInput');
+            
+            // Làm sạch giá trị TRƯỚC khi tạo FormData
+            let priceValue = "0";
+            let discountPriceValue = "";
+            let stockValue = "0";
+            
+            if (priceInput) {
+                const value = priceInput.value || "";
+                priceValue = value.replace(/[^\d]/g, "") || "0";
+                priceInput.value = priceValue;
+            }
+            
+            if (discountPriceInput) {
+                const value = discountPriceInput.value || "";
+                discountPriceValue = value.replace(/[^\d]/g, "") || "";
+                discountPriceInput.value = discountPriceValue;
+            }
+
+            if (stockInput) {
+                const value = stockInput.value || "";
+                stockValue = value.replace(/[^\d]/g, "") || "0";
+                stockInput.value = stockValue;
+            }
+
+            // Validate giá trị
+            if (!priceValue || priceValue === "0") {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Vui lòng nhập giá sản phẩm'
+                });
+                return;
+            }
+
+            // Xử lý ImagesToDelete: chỉ gửi khi có giá trị hợp lệ
+            const imagesToDeleteInput = document.getElementById('imagesToDelete');
+            if (imagesToDeleteInput) {
+                const imagesToDeleteValue = imagesToDeleteInput.value?.trim();
+                if (!imagesToDeleteValue || imagesToDeleteValue === '') {
+                    // Nếu rỗng, đảm bảo gửi giá trị rỗng hợp lệ hoặc không gửi
+                    imagesToDeleteInput.value = '';
+                }
+            }
+
+            // Tạo FormData SAU KHI đã làm sạch giá trị
+            // Đảm bảo giá trị đã được cập nhật trong form
+            const formData = new FormData(this);
+            
+            // Force update giá trị trong FormData để đảm bảo giá trị đã làm sạch
+            formData.set('Price', priceValue);
+            if (discountPriceValue) {
+                formData.set('DiscountPrice', discountPriceValue);
+            } else {
+                formData.delete('DiscountPrice');
+            }
+            formData.set('Stock', stockValue);
+            
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+
+
+            Swal.fire({
+                title: 'Đang xử lý...',
+                html: 'Đang cập nhật sản phẩm và xử lý hình ảnh',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch('/Admin/Products/Edit/@Model.Id', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            })
+                .then(response => {
+                    // Kiểm tra content type để xử lý JSON hoặc text
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        return response.json().then(data => ({ status: response.status, data }));
+                    } else {
+                        return response.text().then(text => ({ status: response.status, text }));
+                    }
+                })
+                .then(result => {
+                    Swal.close();
+                    if (result.status === 200 && result.data && result.data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: result.data.message || 'Sản phẩm đã được cập nhật thành công.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = '/Admin/Products/Index';
+                        });
+                    } else {
+                        const errorMessage = result.data?.message || result.text || 'Có lỗi xảy ra khi cập nhật sản phẩm.';
+                        const errors = result.data?.errors;
+                        let fullMessage = errorMessage;
+                        if (errors && Array.isArray(errors) && errors.length > 0) {
+                            fullMessage += '\n\nChi tiết:\n' + errors.join('\n');
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: fullMessage
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.close();
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại sau.'
+                    });
+                });
+        });
+    </script>
+}

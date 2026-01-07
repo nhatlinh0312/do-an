@@ -1,0 +1,169 @@
+@using WebApplication1.Areas.Admin.ViewModels
+@model UserViewModel
+
+@{
+    ViewData["Title"] = "Chi Tiết Người Dùng";
+}
+
+<div class="content">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Chi Tiết Người Dùng</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">
+                                        @Html.DisplayNameFor(model => model.FullName)
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @Html.DisplayFor(model => model.FullName)
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        @Html.DisplayNameFor(model => model.Email)
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @Html.DisplayFor(model => model.Email)
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        @Html.DisplayNameFor(model => model.PhoneNumber)
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @(string.IsNullOrEmpty(Model.PhoneNumber) ? "Chưa cập nhật" : Html.DisplayFor(model => model.PhoneNumber))
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Trạng Thái
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge @(Model.IsBlocked ? "text-bg-danger" : "text-bg-success")">
+                                            @Html.DisplayFor(model => model.Status)
+                                        </span>
+                                    </dd>
+                                </dl>
+                            </div>
+                            <div class="col-md-6">
+                                <dl class="row">
+                                    <dt class="col-sm-4">
+                                        Vai Trò
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        <span class="badge @Model.RoleBadgeClass">
+                                            @Html.DisplayFor(model => model.RoleDisplay)
+                                        </span>
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        @Html.DisplayNameFor(model => model.CreatedAt)
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @Html.DisplayFor(model => model.CreatedAtFormatted)
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        Đăng Nhập Cuối
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @Html.DisplayFor(model => model.LastLoginFormatted)
+                                    </dd>
+
+                                    <dt class="col-sm-4">
+                                        ID Người Dùng
+                                    </dt>
+                                    <dd class="col-sm-8">
+                                        @Html.DisplayFor(model => model.Id)
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Index" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left"></i> Quay Lại Danh Sách
+                                    </a>
+                                    <div>
+                                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                                            <i class="fas fa-edit"></i> Chỉnh Sửa
+                                        </a>
+                                        <button class="btn btn-danger" onclick="deleteUser(@Model.Id)">
+                                            <i class="fas fa-trash"></i> Xóa
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Xóa người dùng?',
+                text: 'Bạn có chắc chắn muốn xóa người dùng này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+
+                    fetch(`/Admin/Users/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': token
+                        }
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: 'Người dùng đã được xóa thành công.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.href = '/Admin/Users/Index';
+                                });
+                            } else if (response.status === 400) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi xác thực!',
+                                    text: 'Thiếu hoặc sai AntiForgeryToken.'
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Không thể xóa người dùng. Vui lòng thử lại.'
+                                });
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi mạng!',
+                                text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                            });
+                        });
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,120 @@
+@model WebApplication1.Areas.Admin.ViewModels.BannerViewModel
+
+@{
+    ViewData["Title"] = "Thêm Banner Mới";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Thêm Banner Mới</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form id="createBannerForm" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="form-group mb-3">
+                                <label class="control-label">Ảnh Banner</label>
+                                <input type="file" name="NewImage" class="form-control" accept="image/*" required />
+                                <small class="form-text text-muted">Chọn ảnh banner. Khuyến nghị kích thước đồng đều nhá.</small>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="DisplayOrder" class="control-label">Thứ Tự Hiển Thị</label>
+                                <input asp-for="DisplayOrder" class="form-control" type="number" min="0" max="999" />
+                                <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                                <small class="form-text text-muted">
+                                    Số thứ tự hiển thị (thấp hơn sẽ hiển thị trước). 
+                                    @if (ViewBag.SuggestedDisplayOrder != null)
+                                    {
+                                        <span class="text-info">Gợi ý: @ViewBag.SuggestedDisplayOrder (banner mới nhất hiện tại: @(ViewBag.MaxDisplayOrder ?? 0))</span>
+                                    }
+                                    Nếu để 0, hệ thống sẽ tự động gán số tiếp theo.
+                                </small>
+                            </div>
+
+                            <div class="form-group form-check mb-3">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive" />
+                                <label class="form-check-label" asp-for="IsActive">Kích hoạt</label>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Tạo Banner</button>
+                                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('createBannerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            // Show loading
+            Swal.fire({
+                title: 'Đang xử lý...',
+                html: 'Đang tạo banner và upload hình ảnh',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch('/Admin/Banners/Create', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: data.message || 'Banner đã được tạo thành công.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = '/Admin/Banners/Index';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: data.message || 'Có lỗi xảy ra khi tạo banner.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                    });
+                });
+        });
+    </script>
+}

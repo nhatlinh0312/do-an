@@ -1,0 +1,904 @@
+    .news-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+@model WebApplication1.Areas.Customer.ViewModels.CustomerNewsDetailsViewModel
+@using WebApplication1.Areas.Customer.ViewModels
+
+@{
+    ViewData["Title"] = Model.News.Title;
+    var content = ViewBag.Content as string ?? string.Empty;
+    var metaDescription = ViewBag.MetaDescription as string ?? Model.News.Summary ?? string.Empty;
+    var metaKeywords = ViewBag.MetaKeywords as string ?? Model.News.Tags ?? string.Empty;
+    var readingTime = !string.IsNullOrEmpty(content) ? Math.Max(1, (int)Math.Ceiling(content.Length / 1000.0)) : 1;
+}
+
+@if (!string.IsNullOrEmpty(metaDescription))
+{
+    <meta name="description" content="@metaDescription" />
+}
+@if (!string.IsNullOrEmpty(metaKeywords))
+{
+    <meta name="keywords" content="@metaKeywords" />
+}
+
+<style>
+    :root {
+        --news-primary: #0f172a;
+        --news-secondary: #ff6b6b;
+        --news-accent: #ffd166;
+        --news-muted: #94a3b8;
+        --news-surface: #f4f6fb;
+        --news-gradient: linear-gradient(120deg, #ff5f6d 0%, #ffc371 100%);
+        --transition-base: all 0.3s ease;
+        --transition-smooth: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 10px 40px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 25px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+        scroll-behavior: smooth;
+    }
+
+    .body {
+        padding-top: 1rem;
+        padding-bottom: 4rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%);
+        min-height: 100vh;
+    }
+
+    .news-detail-hero {
+        background: radial-gradient(circle at top left, rgba(255,255,255,0.18), transparent 55%), var(--news-gradient);
+        color: white;
+        padding: 4rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 30px 65px rgba(255,95,109,0.25);
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    .news-detail-hero .container {
+        max-width: 1100px;
+        padding: 0;
+    }
+
+    .news-detail-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+        background-size: cover;
+        opacity: 0.3;
+        animation: wave 20s ease-in-out infinite;
+    }
+
+    .news-detail-hero::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @@keyframes wave {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(-50px); }
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(-20px, 20px) scale(1.1); }
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: white;
+        text-decoration: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        transition: var(--transition-smooth);
+        margin-bottom: 2rem;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        animation: fadeInLeft 0.6s ease-out;
+    }
+
+    .back-button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        text-decoration: none;
+        transform: translateX(-8px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    @@keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .news-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.75rem;
+    }
+
+    .insight-card {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 18px;
+        padding: 1.25rem 1.5rem;
+        backdrop-filter: blur(8px);
+        transition: var(--transition-smooth);
+        animation: fadeInUp 0.6s ease-out backwards;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .insight-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    .insight-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .insight-card:hover::before {
+        opacity: 1;
+    }
+
+    .insight-card:nth-child(1) { animation-delay: 0.1s; }
+    .insight-card:nth-child(2) { animation-delay: 0.2s; }
+    .insight-card:nth-child(3) { animation-delay: 0.3s; }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .insight-card span {
+        display: block;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .insight-card strong {
+        font-size: 1.75rem;
+        color: white;
+        font-weight: 800;
+        margin-top: 0.5rem;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.35rem;
+    }
+
+    .news-detail-content {
+        padding: 2rem 0 3.5rem;
+        background: #f8f9fa;
+    }
+
+    .news-detail-content .container {
+        max-width: 1000px;
+        padding: 0 1.5rem;
+    }
+
+    .news-article {
+        background: white;
+        border-radius: 25px;
+        padding: 3.25rem 3.5rem;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .reading-progress {
+        position: sticky;
+        top: 0;
+        left: 0;
+        height: 6px;
+        width: 100%;
+        background: rgba(15, 23, 42, 0.05);
+        z-index: 10;
+        transition: height 0.3s ease;
+    }
+
+    .reading-progress span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--news-gradient);
+        transition: width 0.1s ease-out;
+        box-shadow: 0 0 10px rgba(255, 95, 109, 0.5);
+    }
+
+    .news-title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        color: #212529;
+        margin-bottom: 1.5rem;
+        line-height: 1.3;
+    }
+
+    .news-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .news-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .info-chip {
+        background: #f1f5f9;
+        color: var(--news-primary);
+        padding: 0.4rem 1rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .news-meta-item i {
+        color: var(--news-primary);
+        width: 20px;
+    }
+
+    .news-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .news-badge {
+        padding: 0.5rem 1.25rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .news-badge.category {
+        background: rgba(206, 1, 11, 0.1);
+        color: var(--news-primary);
+    }
+
+    .news-badge.featured {
+        background: var(--news-gradient);
+        color: white;
+        box-shadow: 0 4px 15px rgba(206, 1, 11, 0.3);
+    }
+
+    .news-featured-image {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        position: relative;
+    }
+
+    .news-featured-image img {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .news-featured-image:hover img {
+        transform: scale(1.05);
+    }
+
+    .news-summary {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        border-left: 5px solid var(--news-primary);
+        padding: 2rem;
+        margin-bottom: 2.5rem;
+        border-radius: 15px;
+        font-size: 1.15rem;
+        line-height: 1.9;
+        color: #495057;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .news-summary::before {
+        content: '"';
+        position: absolute;
+        top: -10px;
+        left: 20px;
+        font-size: 5rem;
+        color: var(--news-primary);
+        opacity: 0.2;
+        font-family: Georgia, serif;
+    }
+
+    .news-body {
+        font-size: 1.125rem;
+        line-height: 2;
+        color: #212529;
+    }
+
+    .news-body h2 {
+        color: #212529;
+        margin-top: 3rem;
+        margin-bottom: 1.5rem;
+        font-weight: 800;
+        font-size: 2rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 3px solid var(--news-primary);
+    }
+
+    .news-body h3 {
+        color: #212529;
+        margin-top: 2.5rem;
+        margin-bottom: 1.25rem;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    .news-body h4 {
+        color: #495057;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    .news-body p {
+        margin-bottom: 1.75rem;
+    }
+
+    .news-body img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 15px;
+        margin: 2.5rem 0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .news-body ul,
+    .news-body ol {
+        margin-bottom: 2rem;
+        padding-left: 2.5rem;
+    }
+
+    .news-body li {
+        margin-bottom: 0.75rem;
+        line-height: 1.8;
+    }
+
+    .news-body a {
+        color: var(--news-primary);
+        text-decoration: underline;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .news-body a:hover {
+        color: var(--news-secondary);
+    }
+
+    .news-body blockquote {
+        border-left: 4px solid var(--news-primary);
+        padding-left: 2rem;
+        margin: 2rem 0;
+        font-style: italic;
+        color: #6c757d;
+        background: #f8f9fa;
+        padding: 1.5rem 2rem;
+        border-radius: 10px;
+    }
+
+    .news-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 3rem;
+        padding-top: 2.5rem;
+        border-top: 2px solid #e9ecef;
+        align-items: center;
+    }
+
+    .news-tags strong {
+        color: #495057;
+        margin-right: 0.5rem;
+    }
+
+    .news-tag {
+        background: #f8f9fa;
+        color: #495057;
+        padding: 0.6rem 1.25rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        border: 2px solid transparent;
+    }
+
+    .news-tag:hover {
+        background: var(--news-gradient);
+        color: white;
+        text-decoration: none;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(206, 1, 11, 0.3);
+        border-color: var(--news-primary);
+    }
+
+    .related-news {
+        background: white;
+        border-radius: 25px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        margin-top: 3rem;
+    }
+
+    .related-news h3 {
+        font-weight: 800;
+        color: #212529;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.75rem;
+    }
+
+    .related-news h3 i {
+        color: var(--news-primary);
+    }
+
+    .related-news-card {
+        background: #f8f9fa;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        margin-bottom: 1.5rem;
+        border: 2px solid transparent;
+    }
+
+    .related-news-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(206, 1, 11, 0.2);
+        text-decoration: none;
+        color: inherit;
+        border-color: var(--news-primary);
+    }
+
+    .related-news-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+
+    .related-news-body {
+        padding: 1.5rem;
+    }
+
+    .related-news-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #212529;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .related-news-card:hover .related-news-title {
+        color: var(--news-primary);
+    }
+
+    .related-news-date {
+        font-size: 0.85rem;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .author-card {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 2px solid rgba(206, 1, 11, 0.1);
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .author-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--news-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .author-details h5 {
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .author-details p {
+        color: #6c757d;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    @@media (max-width: 1200px) {
+        .news-detail-hero {
+            padding: 3.5rem 2.5rem;
+        }
+
+        .news-article {
+            padding: 3rem 2.5rem;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .news-detail-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .news-detail-hero {
+            padding: 2.5rem 1.5rem;
+            border-radius: 24px;
+        }
+
+        .news-article {
+            padding: 2rem 1.5rem;
+            border-radius: 20px;
+        }
+
+        .news-title {
+            font-size: 1.75rem;
+        }
+
+        .news-meta {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .news-detail-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .insight-card {
+            padding: 1rem 1.25rem;
+        }
+
+        .author-info {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .news-featured-image {
+            border-radius: 15px;
+        }
+
+        .news-summary {
+            padding: 1.5rem;
+            font-size: 1rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .news-detail-hero {
+            padding: 2rem 1rem;
+        }
+
+        .news-article {
+            padding: 1.5rem 1rem;
+        }
+
+        .news-title {
+            font-size: 1.5rem;
+        }
+
+        .back-button {
+            padding: 0.6rem 1.25rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<main class="body">
+    
+    <nav aria-label="breadcrumb" class="bg-light py-3">
+        <div class="container">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index", "Home", new { area = "Customer" })" class="text-decoration-none text-dark">
+                        <i class="fa-solid fa-home me-1"></i>Trang Chủ
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index", "News", new { area = "Customer" })" class="text-decoration-none text-dark">Tin Tức</a>
+                </li>
+                <li class="breadcrumb-item active text-danger fw-bold" aria-current="page">
+                    @(Model.News.Title.Length > 30 ? Model.News.Title.Substring(0, 30) + "..." : Model.News.Title)
+                </li>
+            </ol>
+        </div>
+    </nav>
+
+    
+    <section class="news-detail-hero">
+        <div class="container">
+            <a href="@Url.Action("Index", "News", new { area = "Customer" })" class="back-button">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+            </a>
+            <div class="news-header text-white">
+                <h1 class="text-white mb-4" style="font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800;">@Model.News.Title</h1>
+                <div class="news-badges">
+                    @if (!string.IsNullOrEmpty(Model.News.Category))
+                    {
+                        <span class="news-badge category">
+                            <i class="fa-solid fa-folder me-1"></i>@Model.News.Category
+                        </span>
+                    }
+                    @if (Model.News.IsFeatured)
+                    {
+                        <span class="news-badge featured">
+                            <i class="fa-solid fa-star me-1"></i>Tin Nổi Bật
+                        </span>
+                    }
+                </div>
+                <div class="news-detail-grid">
+                    <div class="insight-card">
+                        <span>Ngày đăng</span>
+                        <strong>@(Model.News.PublishedAt?.ToString("dd/MM") ?? "--")<small>/@Model.News.PublishedAt?.Year</small></strong>
+                    </div>
+                    <div class="insight-card">
+                        <span>Lượt xem</span>
+                        <strong>@Model.News.ViewCount+</strong>
+                    </div>
+                    <div class="insight-card">
+                        <span>Thời gian đọc</span>
+                        <strong>@readingTime’</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="news-detail-content">
+        <div class="container">
+            <article class="news-article">
+                        <div class="reading-progress"><span></span></div>
+                        
+                        <div class="news-meta">
+                            <div class="news-meta-item">
+                                <i class="fa-solid fa-calendar"></i>
+                                <span>@(Model.News.PublishedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xuất bản")</span>
+                            </div>
+                            <div class="news-meta-item">
+                                <i class="fa-solid fa-user"></i>
+                                <span>@Model.News.AuthorName</span>
+                            </div>
+                            <div class="news-meta-item">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>@Model.News.ViewCount lượt xem</span>
+                            </div>
+                            <div class="news-meta-item">
+                                <i class="fa-solid fa-clock"></i>
+                                <span>~@readingTime phút đọc</span>
+                            </div>
+                        </div>
+
+                        
+                        @if (!string.IsNullOrEmpty(Model.News.ImageUrl))
+                        {
+                            <div class="news-featured-image">
+                                <img src="@Model.News.ImageUrl" alt="@Model.News.Title" />
+                            </div>
+                        }
+
+                        
+                        @if (!string.IsNullOrEmpty(Model.News.Summary))
+                        {
+                            <div class="news-summary">
+                                @Model.News.Summary
+                            </div>
+                        }
+
+                        
+                        @if (!string.IsNullOrEmpty(content))
+                        {
+                            <div class="news-body">
+                                @Html.Raw(content)
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="news-body text-muted">
+                                <p>Nội dung bài viết đang được cập nhật...</p>
+                            </div>
+                        }
+
+                        
+                        @if (!string.IsNullOrEmpty(Model.News.Tags))
+                        {
+                            <div class="news-tags">
+                                <strong><i class="fa-solid fa-tags me-1"></i>Tags:</strong>
+                                @foreach (var tag in Model.News.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                {
+                                    <a href="@Url.Action("Index", "News", new { area = "Customer", search = tag.Trim() })" class="news-tag">
+                                        #@tag.Trim()
+                                    </a>
+                                }
+                            </div>
+                        }
+            </article>
+
+            <div class="author-card">
+                <div class="author-info">
+                    <div class="author-avatar">
+                        @(Model.News.AuthorName?.Substring(0, 1).ToUpper() ?? "A")
+                    </div>
+                    <div class="author-details">
+                        <h5>@Model.News.AuthorName</h5>
+                        <p><i class="fa-solid fa-newspaper me-1"></i>Tác giả bài viết</p>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.RelatedNews?.Any() ?? false)
+            {
+                <div class="related-news">
+                    <h3>
+                        <i class="fa-solid fa-newspaper"></i>
+                        Tin Liên Quan
+                    </h3>
+                    @foreach (var related in Model.RelatedNews ?? Enumerable.Empty<CustomerNewsItemViewModel>())
+                    {
+                        <a asp-action="Details" asp-route-slug="@related.Slug" class="related-news-card">
+                            @if (!string.IsNullOrEmpty(related.ImageUrl))
+                            {
+                                <img src="@related.ImageUrl" alt="@related.Title" class="related-news-image" />
+                            }
+                            else
+                            {
+                                <div class="related-news-image bg-light d-flex align-items-center justify-content-center">
+                                    <i class="fa-solid fa-newspaper fa-2x text-muted"></i>
+                                </div>
+                            }
+                            <div class="related-news-body">
+                                <h4 class="related-news-title">@related.Title</h4>
+                                <div class="related-news-date">
+                                    <i class="fa-solid fa-calendar"></i>
+                                    @(related.PublishedAt?.ToString("dd/MM/yyyy") ?? "")
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+
+            <div class="text-center mt-4">
+                <a href="@Url.Action("Index", "News", new { area = "Customer" })" class="btn btn-danger px-4 py-2" style="border-radius: 18px;">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại danh sách
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        const progressBar = document.querySelector('.reading-progress span');
+        const article = document.querySelector('.news-article');
+        if (progressBar && article) {
+            const updateProgress = () => {
+                const articleTop = article.offsetTop;
+                const articleHeight = article.scrollHeight - window.innerHeight;
+                const scrolled = Math.min(Math.max(window.scrollY - articleTop, 0), articleHeight);
+                const percent = articleHeight <= 0 ? 0 : (scrolled / articleHeight) * 100;
+                progressBar.style.width = `${percent}%`;
+            };
+
+            document.addEventListener('scroll', updateProgress);
+            updateProgress();
+        }
+    </script>
+}

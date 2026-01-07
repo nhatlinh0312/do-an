@@ -1,0 +1,1019 @@
+@model WebApplication1.Models.Entities.Order
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng";
+}
+
+<style>
+    :root {
+        --order-primary: #dc3545;
+        --order-secondary: #0d6efd;
+        --order-success: #198754;
+        --order-warning: #ffc107;
+        --order-muted: #6c757d;
+        --order-surface: #f8f9fa;
+        --order-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        --transition-base: all 0.3s ease;
+        --transition-smooth: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 10px 40px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 25px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+        scroll-behavior: smooth;
+    }
+
+    .body {
+        padding-top: 1rem;
+        padding-bottom: 4rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%);
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: var(--order-gradient);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 24px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .page-header h2, .page-header p {
+        position: relative;
+        z-index: 1;
+    }
+
+    .order-status-badge {
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition-base);
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .order-status-badge:hover {
+        transform: scale(1.05);
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #fff3cd, #ffe69c);
+        color: #856404;
+        border: 2px solid #ffc107;
+    }
+
+    .status-confirmed {
+        background: linear-gradient(135deg, #cfe2ff, #9ec5fe);
+        color: #084298;
+        border: 2px solid #0d6efd;
+    }
+
+    .status-processing {
+        background: linear-gradient(135deg, #cfe2ff, #9ec5fe);
+        color: #084298;
+        border: 2px solid #0d6efd;
+    }
+
+    .status-shipped {
+        background: linear-gradient(135deg, #e7f3ff, #cfe2ff);
+        color: #0c5aa6;
+        border: 2px solid #0dcaf0;
+    }
+
+    .status-delivered {
+        background: linear-gradient(135deg, #d1e7dd, #a3cfbb);
+        color: #0f5132;
+        border: 2px solid #198754;
+    }
+
+    .status-cancelled {
+        background: linear-gradient(135deg, #f8d7da, #f1aeb5);
+        color: #842029;
+        border: 2px solid #dc3545;
+    }
+
+    .status-returned {
+        background: linear-gradient(135deg, #fff3cd, #ffe69c);
+        color: #856404;
+        border: 2px solid #ffc107;
+    }
+
+    .status-refunded {
+        background: linear-gradient(135deg, #e2e3e5, #d3d4d6);
+        color: #41464b;
+        border: 2px solid #6c757d;
+    }
+
+    .info-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-left: 4px solid var(--order-primary);
+        border-radius: 12px;
+        transition: var(--transition-smooth);
+    }
+
+    .info-card:hover {
+        box-shadow: var(--shadow-sm);
+        transform: translateX(6px);
+    }
+
+    .card {
+        border-radius: 16px;
+        overflow: hidden;
+        transition: var(--transition-base);
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 45px;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, var(--order-primary), #ff6b6b, #dee2e6);
+        border-radius: 2px;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 25px;
+        padding: 1.25rem;
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e9ecef;
+        transition: var(--transition-smooth);
+        animation: fadeInLeft 0.5s ease-out backwards;
+    }
+
+    .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+    .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+    .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+
+    .timeline-item:hover {
+        box-shadow: var(--shadow-sm);
+        transform: translateX(8px);
+        border-color: var(--order-primary);
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -37px;
+        top: 22px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--order-primary);
+        border: 4px solid #fff;
+        box-shadow: 0 0 0 3px var(--order-primary);
+        z-index: 1;
+        transition: var(--transition-base);
+    }
+
+    .timeline-item:hover::before {
+        transform: scale(1.2);
+    }
+
+    .timeline-item.completed::before {
+        background: var(--order-success);
+        box-shadow: 0 0 0 3px var(--order-success);
+    }
+
+    .timeline-item.cancelled::before {
+        background: var(--order-primary);
+        box-shadow: 0 0 0 3px var(--order-primary);
+    }
+
+    .product-row {
+        transition: var(--transition-base);
+    }
+
+    .product-row:hover {
+        background-color: #fff5f5 !important;
+        transform: scale(1.01);
+    }
+
+    .product-row img {
+        transition: var(--transition-base);
+    }
+
+    .product-row:hover img {
+        transform: scale(1.05);
+    }
+
+    .btn {
+        transition: var(--transition-smooth);
+        border-radius: 12px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: var(--order-gradient);
+        border: none;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-danger:hover {
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-outline-danger {
+        border-width: 2px;
+    }
+
+    .btn-outline-danger:hover {
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .bg-light.rounded {
+        transition: var(--transition-base);
+    }
+
+    .bg-light.rounded:hover {
+        background-color: #fff5f5 !important;
+        transform: translateX(4px);
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .page-header {
+            padding: 2rem;
+        }
+
+        .timeline {
+            padding-left: 40px;
+        }
+
+        .timeline-item::before {
+            left: -32px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+
+        .timeline {
+            padding-left: 35px;
+        }
+
+        .timeline::before {
+            left: 12px;
+            width: 3px;
+        }
+
+        .timeline-item {
+            padding: 1rem;
+        }
+
+        .timeline-item::before {
+            left: -30px;
+            width: 14px;
+            height: 14px;
+        }
+
+        .order-status-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-header {
+            padding: 1.25rem;
+        }
+
+        .timeline {
+            padding-left: 30px;
+        }
+
+        .timeline-item::before {
+            left: -26px;
+            width: 12px;
+            height: 12px;
+        }
+    }
+</style>
+
+<main class="body">
+    <div class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-12 mb-4">
+                
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-2 d-flex align-items-center text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                Chi Tiết Đơn Hàng <span class="ms-2 opacity-75">#@Model.OrderNumber</span>
+                            </h2>
+                            <p class="mb-0 text-white-50">Xem thông tin chi tiết về đơn hàng của bạn</p>
+                        </div>
+                        <a asp-action="Index" class="btn btn-light d-flex align-items-center px-4" aria-label="Quay lại danh sách đơn hàng">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                            Quay Lại
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-start" role="alert">
+                <img src="~/img/icon/icon-check.svg" alt="Check" style="width: 20px; height: 20px; margin-right: 8px; flex-shrink: 0; margin-top: 2px;" />
+                <div>@TempData["SuccessMessage"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; flex-shrink: 0; margin-top: 2px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div>@TempData["ErrorMessage"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row">
+            
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">Đơn Hàng <span class="text-danger">#@Model.OrderNumber</span></h5>
+                                <small class="text-muted d-flex align-items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    </svg>
+                                    Ngày Đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </div>
+                            @{
+                                var statusClass = Model.Status switch
+                                {
+                                    "Pending" => "status-pending",
+                                    "Confirmed" => "status-confirmed",
+                                    "Processing" => "status-processing",
+                                    "Shipped" => "status-shipped",
+                                    "Delivered" => "status-delivered",
+                                    "Cancelled" => "status-cancelled",
+                                    "Returned" => "status-returned",
+                                    "Refunded" => "status-refunded",
+                                    "Success" => "status-confirmed",
+                                    _ => "status-pending"
+                                };
+                                var statusIconSvg = Model.Status switch
+                                {
+                                    "Pending" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><polyline points='12 6 12 12 16 14'></polyline></svg>",
+                                    "Confirmed" => "<img src='/img/icon/icon-check.svg' alt='Check' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    "Processing" => "<img src='/img/icon/icon-bag.svg' alt='Box' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    "Shipped" => "<img src='/img/icon/icon-truck.svg' alt='Shipping' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    "Delivered" => "<img src='/img/icon/icon-check.svg' alt='Delivered' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    "Cancelled" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><line x1='15' y1='9' x2='9' y2='15'></line><line x1='9' y1='9' x2='15' y2='15'></line></svg>",
+                                    "Returned" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><path d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'></path><path d='M21 3v5h-5'></path><path d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'></path><path d='M3 21v-5h5'></path></svg>",
+                                    "Refunded" => "<img src='/img/icon/icon-money.svg' alt='Refund' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    "Success" => "<img src='/img/icon/icon-check.svg' alt='Check' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                    _ => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><polyline points='12 6 12 12 16 14'></polyline></svg>"
+                                };
+                                var statusText = Model.Status switch
+                                {
+                                    "Pending" => "Chờ Duyệt",
+                                    "Confirmed" => "Đã Xác Nhận",
+                                    "Processing" => "Đang Xử Lý",
+                                    "Shipped" => "Đã Giao Vận",
+                                    "Delivered" => "Đã Giao Hàng",
+                                    "Cancelled" => "Đã Hủy",
+                                    "Returned" => "Đã Hoàn Trả",
+                                    "Refunded" => "Đã Hoàn Tiền",
+                                    "Success" => "Đã Xác Nhận",
+                                    _ => Model.Status
+                                };
+                            }
+                            <span class="order-status-badge @statusClass d-flex align-items-center">
+                                @Html.Raw(statusIconSvg)
+                                @statusText
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Sản Phẩm Đã Đặt</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sản Phẩm</th>
+                                        <th class="text-center">Số Lượng</th>
+                                        <th class="text-end">Đơn Giá</th>
+                                        <th class="text-end">Thành Tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detail in Model.OrderDetails)
+                                    {
+                                        <tr class="product-row">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img src="@detail.ProductImage" alt="@detail.ProductName"
+                                                         width="70" height="70" class="img-thumbnail rounded" loading="lazy">
+                                                    <div>
+                                                        <div class="fw-bold mb-1">@detail.ProductName</div>
+                                                        @if (detail.Discount > 0)
+                                                        {
+                                                            <small class="badge bg-success d-flex align-items-center">
+                                                                <img src="~/img/icon/icon-special.svg" alt="Tag" style="width: 14px; height: 14px; margin-right: 4px;" />
+                                                                Giảm @detail.Discount.ToString("N0")đ
+                                                            </small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <span class="badge bg-primary fs-6">x @detail.Quantity</span>
+                                            </td>
+                                            <td class="text-end align-middle fw-semibold">@detail.UnitPrice.ToString("N0")đ</td>
+                                            <td class="text-end align-middle fw-bold text-danger fs-6">@detail.Total.ToString("N0")đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Tạm Tính:</strong></td>
+                                        <td class="text-end"><strong>@Model.SubTotal.ToString("N0")đ</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Phí Vận Chuyển:</strong></td>
+                                        <td class="text-end">
+                                            <strong class="@(Model.ShippingFee == 0 ? "text-success" : "")">
+                                                @(Model.ShippingFee == 0 ? "Miễn Phí" : Model.ShippingFee.ToString("N0") + "đ")
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-danger">
+                                        <td colspan="3" class="text-end"><strong class="fs-5">Tổng Cộng:</strong></td>
+                                        <td class="text-end"><strong class="text-danger fs-5">@Model.Total.ToString("N0")đ</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold d-flex align-items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                                <path d="M21 3v5h-5"></path>
+                                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                                <path d="M3 21v-5h5"></path>
+                            </svg>
+                            Lịch Sử Đơn Hàng
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item @(Model.Status != "Cancelled" ? "completed" : "")">
+                                <div class="d-flex align-items-start gap-2">
+                                    <img src="~/img/icon/icon-cart.svg" alt="Cart" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                    <div>
+                                <strong>Đơn hàng đã được đặt</strong>
+                                <br>
+                                        <small class="text-muted d-flex align-items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (Model.Status == "Confirmed" || Model.Status == "Success")
+                            {
+                                <div class="timeline-item completed">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <img src="~/img/icon/icon-check.svg" alt="Check" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                        <div>
+                                    <strong>Đơn hàng đã được xác nhận</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Processing" || Model.Status == "Shipped" || Model.Status == "Delivered")
+                            {
+                                <div class="timeline-item completed">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <img src="~/img/icon/icon-bag.svg" alt="Box" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                        <div>
+                                    <strong>Đơn hàng đang được xử lý</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Shipped" || Model.Status == "Delivered")
+                            {
+                                <div class="timeline-item completed">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <img src="~/img/icon/icon-truck.svg" alt="Shipping" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                        <div>
+                                    <strong>Đơn hàng đã được giao vận</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Delivered")
+                            {
+                                <div class="timeline-item completed">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <img src="~/img/icon/icon-check.svg" alt="Delivered" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                        <div>
+                                    <strong class="text-success">Đơn hàng đã được giao hàng</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Cancelled")
+                            {
+                                <div class="timeline-item cancelled">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0;">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                                        </svg>
+                                        <div>
+                                    <strong class="text-danger">Đơn hàng đã bị hủy</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Returned")
+                            {
+                                <div class="timeline-item">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc107" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0;">
+                                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                                            <path d="M21 3v5h-5"></path>
+                                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                                            <path d="M3 21v-5h5"></path>
+                                        </svg>
+                                        <div>
+                                    <strong class="text-warning">Đơn hàng đã được hoàn trả</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.Status == "Refunded")
+                            {
+                                <div class="timeline-item">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <img src="~/img/icon/icon-money.svg" alt="Refund" style="width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;" />
+                                        <div>
+                                    <strong class="text-secondary">Đơn hàng đã được hoàn tiền</strong>
+                                    <br>
+                                            <small class="text-muted d-flex align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                </svg>
+                                                @(Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? Model.OrderDate.ToString("dd/MM/yyyy HH:mm"))
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="col-lg-4">
+                
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="mb-0 fw-bold d-flex align-items-center">
+                            <img src="~/img/icon/icon-user.svg" alt="User" style="width: 20px; height: 20px; margin-right: 8px;" />
+                            Thông Tin Khách Hàng
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3 p-2 bg-light rounded">
+                            <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                <img src="~/img/icon/icon-user.svg" alt="User" style="width: 16px; height: 16px; margin-right: 4px;" />
+                                Họ và Tên
+                            </small>
+                            <strong>@Model.CustomerName</strong>
+                        </div>
+                        <div class="mb-3 p-2 bg-light rounded">
+                            <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                <img src="~/img/icon/icon-gg.svg" alt="Email" style="width: 16px; height: 16px; margin-right: 4px; filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(7498%) hue-rotate(346deg) brightness(95%) contrast(86%);" />
+                                Email
+                            </small>
+                            <strong>@Model.CustomerEmail</strong>
+                        </div>
+                        <div class="mb-3 p-2 bg-light rounded">
+                            <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                                Số Điện Thoại
+                            </small>
+                            <strong>@Model.CustomerPhone</strong>
+                        </div>
+                        <div class="p-2 bg-light rounded">
+                            <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                Địa Chỉ Giao Hàng
+                            </small>
+                            <strong>@Model.ShippingAddress</strong>
+                        </div>
+                    </div>
+                </div>
+
+                
+                @if (Model.Payments != null && Model.Payments.Any())
+                {
+                    var payment = Model.Payments.FirstOrDefault();
+                    @if (payment != null)
+                    {
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h6 class="mb-0 fw-bold d-flex align-items-center">
+                                    <img src="~/img/icon/icon-payment.svg" alt="Payment" style="width: 20px; height: 20px; margin-right: 8px;" />
+                                    Thông Tin Thanh Toán
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3 p-2 bg-light rounded">
+                                    <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                        <img src="~/img/icon/icon-payment.svg" alt="Payment" style="width: 16px; height: 16px; margin-right: 4px;" />
+                                        Phương Thức
+                                    </small>
+                                    <strong>@(payment.PaymentMethod == "COD" ? "Thanh Toán Khi Nhận Hàng" : payment.PaymentMethod)</strong>
+                                </div>
+                            <div class="mb-3 p-2 bg-light rounded">
+                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                    </svg>
+                                    Trạng Thái
+                                </small>
+                                @{
+                                    var paymentStatusClass = payment.Status switch
+                                    {
+                                        "Success" => "bg-success",
+                                        "Failed" => "bg-danger",
+                                        "Cancelled" => "bg-secondary",
+                                        "Refunded" => "bg-info",
+                                        _ => "bg-warning"
+                                    };
+                                    var paymentStatusText = payment.Status switch
+                                    {
+                                        "Success" => "Đã thanh toán",
+                                        "Failed" => "Thanh toán thất bại",
+                                        "Cancelled" => "Đã hủy",
+                                        "Refunded" => "Đã hoàn tiền",
+                                        _ => "Chờ thanh toán"
+                                    };
+                                }
+                                <span class="badge @paymentStatusClass fs-6 d-flex align-items-center">
+                                    @if (payment.Status == "Success")
+                                    {
+                                        <img src="~/img/icon/icon-check.svg" alt="Check" style="width: 16px; height: 16px; margin-right: 4px;" />
+                                    }
+                                    else if (payment.Status == "Failed" || payment.Status == "Cancelled")
+                                    {
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                                        </svg>
+                                    }
+                                    else
+                                    {
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                    }
+                                    @paymentStatusText
+                                </span>
+                            </div>
+                            <div class="mb-3 p-2 bg-light rounded">
+                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                    <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 16px; height: 16px; margin-right: 4px;" />
+                                    Số Tiền
+                                </small>
+                                <strong class="text-danger fs-5">@payment.Amount.ToString("N0")đ</strong>
+                            </div>
+                            @if (!string.IsNullOrEmpty(payment.TransactionId))
+                            {
+                                <div class="p-2 bg-light rounded">
+                                    <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                            <line x1="4" y1="9" x2="20" y2="9"></line>
+                                            <line x1="4" y1="15" x2="20" y2="15"></line>
+                                            <line x1="10" y1="3" x2="8" y2="21"></line>
+                                            <line x1="16" y1="3" x2="14" y2="21"></line>
+                                        </svg>
+                                        Mã Giao Dịch
+                                    </small>
+                                    <code class="bg-white p-2 rounded d-inline-block">@payment.TransactionId</code>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                }
+
+                
+                @if (!string.IsNullOrEmpty(Model.Note))
+                {
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="mb-0 fw-bold d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                Ghi Chú
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-0">@Model.Note</p>
+                        </div>
+                    </div>
+                }
+
+                
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        @if (Model.Status == "Pending" || Model.Status == "Success")
+                        {
+                            <button type="button" class="btn btn-danger w-100 mb-2 btn-cancel-order d-flex align-items-center justify-content-center"
+                                    data-order-id="@Model.Id" data-order-number="@Model.OrderNumber"
+                                    aria-label="Hủy đơn hàng @Model.OrderNumber">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                                Hủy Đơn Hàng
+                            </button>
+                        }
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100 mb-2 d-flex align-items-center justify-content-center" aria-label="Xem tất cả đơn hàng">
+                            <i class="fa-solid fa-list me-2" aria-hidden="true"></i> Xem Tất Cả Đơn Hàng
+                        </a>
+                        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-danger w-100" aria-label="Về trang chủ">
+                            <i class="fa-solid fa-home me-2" aria-hidden="true"></i> Về Trang Chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.btn-cancel-order').click(function () {
+                var orderId = $(this).data('order-id');
+                var orderNumber = $(this).data('order-number');
+
+                Swal.fire({
+                    title: 'Xác nhận hủy đơn hàng',
+                    html: '<p>Bạn có chắc muốn hủy đơn hàng <strong>#' + orderNumber + '</strong>?</p><br><small class="text-muted"><i class="fa-solid fa-info-circle"></i> Lưu ý: Số lượng sản phẩm sẽ được hoàn lại vào kho.</small>',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Hủy đơn hàng',
+                    cancelButtonText: 'Không'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '@Url.Action("CancelOrder", "OrderHistory")',
+                    type: 'POST',
+                    data: {
+                        id: orderId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            if (typeof showSuccess === 'function') {
+                                showSuccess(response.message);
+                                setTimeout(() => location.reload(), 1500);
+                            } else {
+                            alert(response.message);
+                            location.reload();
+                            }
+                        } else {
+                            if (typeof showError === 'function') {
+                                showError(response.message || 'Có lỗi xảy ra');
+                        } else {
+                            alert(response.message);
+                            }
+                        }
+                    },
+                    error: function () {
+                        if (typeof showError === 'function') {
+                            showError('Có lỗi xảy ra. Vui lòng thử lại.');
+                        } else {
+                        alert('Có lỗi xảy ra. Vui lòng thử lại.');
+                        }
+                    }
+                });
+                });
+            });
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+}

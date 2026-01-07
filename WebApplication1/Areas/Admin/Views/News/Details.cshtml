@@ -1,0 +1,127 @@
+@model WebApplication1.Areas.Admin.ViewModels.NewsViewModel
+
+@{
+    ViewData["Title"] = "Chi Tiết Tin Tức";
+    var authorName = ViewBag.AuthorName as string ?? "Không xác định";
+}
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-semibold">Chi Tiết Tin Tức</h5>
+            <p class="mb-0 text-muted">Xem lại toàn bộ nội dung và thông tin meta</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="News" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                <i class="fa-solid fa-pen me-1"></i> Chỉnh sửa
+            </a>
+            <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="px-5 py-4">
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-lg-3">
+                        <label class="text-muted fw-semibold mb-1">Trạng thái</label>
+                        <div>
+                            @if (Model.IsPublished)
+                            {
+                                <span class="badge bg-success-subtle text-success">Đã xuất bản</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary">Bản nháp</span>
+                            }
+                            @if (Model.IsFeatured)
+                            {
+                                <span class="badge bg-warning-subtle text-warning ms-2">
+                                    <i class="fa-solid fa-star me-1"></i>Nổi bật
+                                </span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted fw-semibold mb-1">Danh mục</label>
+                        <div>@(ViewBag.CategoryName as string ?? "Chưa phân loại")</div>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted fw-semibold mb-1">Tác giả</label>
+                        <div>@authorName</div>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted fw-semibold mb-1">Ngày đăng</label>
+                        <div>
+                            @(Model.PublishedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xuất bản")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-1">@Model.Title</h3>
+                <p class="text-muted">Slug: @Model.Slug</p>
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <div class="ratio ratio-21x9 rounded-4 overflow-hidden mb-4">
+                        <img src="@Model.ImageUrl" alt="@Model.Title" class="w-100 h-100" style="object-fit: cover;" />
+                    </div>
+                }
+                <article class="news-content lh-lg">
+                    @Html.Raw(Model.Content)
+                </article>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <h6 class="fw-semibold text-uppercase text-muted">SEO</h6>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Meta Description</dt>
+                            <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.MetaDescription) ? Model.MetaDescription : "Chưa thiết lập")</dd>
+                            <dt class="col-sm-4">Meta Keywords</dt>
+                            <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.MetaKeywords) ? Model.MetaKeywords : "Chưa thiết lập")</dd>
+                            <dt class="col-sm-4">Tags</dt>
+                            <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.Tags) ? Model.Tags : "Không có")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 rounded-4 h-100">
+                    <div class="card-body p-4">
+                        <h6 class="fw-semibold text-uppercase text-muted">Thông tin hệ thống</h6>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Ngày tạo</dt>
+                            <dd class="col-sm-8">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                            <dt class="col-sm-4">Cập nhật</dt>
+                            <dd class="col-sm-8">@Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật"</dd>
+                            <dt class="col-sm-4">ID</dt>
+                            <dd class="col-sm-8">@Model.Id</dd>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <dt class="col-sm-4">Tạo bởi</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.CreatedByName) ? Model.CreatedByName : "-")</dd>
+                                <dt class="col-sm-4">Cập nhật bởi</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.UpdatedByName) ? Model.UpdatedByName : "-")</dd>
+                                <dt class="col-sm-4">Xóa bởi</dt>
+                                <dd class="col-sm-8 text-danger">@(!string.IsNullOrEmpty(Model.DeletedByName) ? Model.DeletedByName : "-")</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

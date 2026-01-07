@@ -1,0 +1,374 @@
+@model WebApplication1.Areas.Admin.ViewModels.Trash.TrashListViewModel
+@{
+    ViewData["Title"] = "Thùng Rác";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card my-4">
+                <div class="card-header p-0 position-relative mt-n4 mx-3 z-index-2">
+                    <div class="bg-gradient-primary shadow-primary border-radius-lg pt-4 pb-3">
+                        <h6 class="text-white text-capitalize ps-3">Thùng Rác</h6>
+                        <p class="text-white opacity-8 ps-3 mb-0">
+                            Quản lý các bản ghi đã xóa mềm cho @Model.EntityDisplayName.
+                        </p>
+                    </div>
+                </div>
+                <div class="card-body px-0 pb-2">
+                    <div class="px-4 mb-3">
+                        <!-- Phần chọn loại dữ liệu - tách riêng -->
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">LOẠI DỮ LIỆU</label>
+                                <select id="entityTypeSelect" class="form-select" onchange="changeEntityType(this.value);">
+                                    @foreach (var option in Model.EntityTypeOptions)
+                                    {
+                                        <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Form lọc - tách riêng -->
+                        <form method="get" id="filterForm" action="@Url.Action("Index", "Trash", new { area = "Admin" })">
+                            <input type="hidden" name="type" value="@Model.SelectedEntityType" />
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">TÌM KIẾM</label>
+                                    <input type="text" name="search" class="form-control" placeholder="Tên, ID, thông tin..." value="@Model.Search" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">TỪ NGÀY</label>
+                                    <input type="date" name="dateFrom" class="form-control" value="@Model.DateFrom" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">ĐẾN NGÀY</label>
+                                    <input type="date" name="dateTo" class="form-control" value="@Model.DateTo" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">SẮP XẾP</label>
+                                    <select name="sortBy" class="form-select">
+                                        <option value="date-desc" selected="@(Model.SortBy == "date-desc")">Mới nhất</option>
+                                        <option value="date-asc" selected="@(Model.SortBy == "date-asc")">Cũ nhất</option>
+                                        <option value="name-asc" selected="@(Model.SortBy == "name-asc")">Tên A-Z</option>
+                                        <option value="name-desc" selected="@(Model.SortBy == "name-desc")">Tên Z-A</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-12 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fa-solid fa-filter"></i> Lọc
+                                        </button>
+                                        <a href="@Url.Action("Index", "Trash", new { area = "Admin", type = Model.SelectedEntityType })" class="btn btn-secondary btn-sm">
+                                            <i class="fa-solid fa-xmark"></i> Xóa bộ lọc
+                                        </a>
+                                    </div>
+                                    <div class="text-muted small">
+                                        @if (Model.FilteredCount != Model.TotalCount)
+                                        {
+                                            <span>Hiển thị <strong>@Model.FilteredCount</strong> / <strong>@Model.TotalCount</strong> bản ghi</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Tổng cộng: <strong>@Model.TotalCount</strong> bản ghi</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    @if (!Model.IsEntityTypeSupported)
+                    {
+                        <div class="alert alert-warning mx-4" role="alert">
+                            <strong>Lưu ý:</strong> @Model.UnsupportedMessage
+                        </div>
+                    }
+                    else if (!Model.Items.Any())
+                    {
+                        <div class="alert alert-info mx-4" role="alert">
+                            <strong>Thông báo:</strong> Thùng rác hiện tại trống cho loại dữ liệu này.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive p-0">
+                            <table class="table align-items-center mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">ID</th>
+                                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">THÔNG TIN</th>
+                                        <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">NGÀY XÓA</th>
+                                        <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">THAO TÁC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex px-2 py-1">
+                                                    <div class="d-flex flex-column justify-content-center">
+                                                        <h6 class="mb-0 text-sm">@item.Id</h6>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex px-2 py-1">
+                                                    @if (!string.IsNullOrEmpty(item.ThumbnailUrl))
+                                                    {
+                                                        <div>
+                                                            <img src="@item.ThumbnailUrl" class="avatar avatar-sm me-3 border-radius-lg" alt="@item.Name" style="object-fit: cover; width: 48px; height: 48px;">
+                                                        </div>
+                                                    }
+                                                    <div class="d-flex flex-column justify-content-center">
+                                                        <h6 class="mb-0 text-sm">@item.Name</h6>
+                                                        @if (!string.IsNullOrEmpty(item.ExtraInfo))
+                                                        {
+                                                            <p class="text-xs text-secondary mb-0">@item.ExtraInfo</p>
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(item.StatusBadge))
+                                                        {
+                                                            var badgeClass = item.StatusBadgeClass ?? "bg-secondary text-white";
+                                                            <span class="badge text-xxs fw-bold mt-1 @badgeClass">@item.StatusBadge</span>
+                                                        }
+                                                        @if (User.IsInRole("Admin") && !string.IsNullOrEmpty(item.DeletedByName))
+                                                        {
+                                                            <small class="text-xxs text-muted mt-1">
+                                                                <i class="fa-solid fa-user-slash me-1"></i>
+                                                                Xóa bởi: @item.DeletedByName
+                                                            </small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-center text-sm">
+                                                <span class="text-secondary text-xs font-weight-bold">@item.DeletedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                <button type="button" class="btn btn-success btn-sm me-1" onclick="restoreItem('@item.Id', '@item.EntityType')" title="Khôi phục">
+                                                    <i class="fa-solid fa-rotate-left"></i> Khôi phục
+                                                </button>
+                                                @if (Model.SupportsPermanentDelete && User.IsInRole("Admin"))
+                                                {
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="deletePermanently('@item.Id', '@item.EntityType')" title="Xóa vĩnh viễn">
+                                                        <i class="fa-solid fa-trash"></i> Xóa vĩnh viễn
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                    @if (Model.IsEntityTypeSupported && Model.FilteredCount > 0)
+                    {
+                        <div class="px-4 pb-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <small class="text-muted">
+                                    Hiển thị <strong>@Model.Items.Count</strong> / <strong>@Model.FilteredCount</strong> bản ghi (Tổng: @Model.TotalCount)
+                                </small>
+                                @if (Model.TotalPages > 1)
+                                {
+                                    <div>
+                                        @Html.Pagination("Index", "Trash", Model.CurrentPage, Model.TotalPages)
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<script>
+    // Lấy anti-forgery token từ form mỗi lần gửi request để đảm bảo token luôn mới nhất
+    function getAntiForgeryToken() {
+        const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+        return tokenElement ? tokenElement.value : '';
+    }
+
+    // Xử lý khi thay đổi loại dữ liệu - reset các bộ lọc khác
+    function changeEntityType(selectedType) {
+        // Chuyển đến URL mới với loại dữ liệu mới, reset các bộ lọc
+        const baseUrl = '@Url.Action("Index", "Trash", new { area = "Admin" })';
+        window.location.href = baseUrl + '?type=' + encodeURIComponent(selectedType);
+    }
+
+    // Hàm gửi request với anti-forgery token đúng cách
+    async function sendTrashAction(url, actionName) {
+        const token = getAntiForgeryToken();
+        
+        if (!token) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Lỗi bảo mật',
+                text: 'Không tìm thấy token xác thực. Vui lòng làm mới trang và thử lại.',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        try {
+            // Tạo FormData để gửi anti-forgery token đúng cách
+            const formData = new FormData();
+            formData.append('__RequestVerificationToken', token);
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token // Gửi cả trong header
+                },
+                body: formData, // Gửi token trong form data
+                credentials: 'same-origin' // Quan trọng: đảm bảo cookie anti-forgery được gửi kèm
+            });
+
+            // Kiểm tra status code trước khi parse JSON
+            if (!response.ok) {
+                let errorMessage = 'Không thể thực hiện thao tác.';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = errorData.message || errorMessage;
+                } catch (e) {
+                    // Nếu không parse được JSON, dùng status text
+                    errorMessage = `Lỗi ${response.status}: ${response.statusText}`;
+                }
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Thất bại',
+                    text: errorMessage,
+                    confirmButtonColor: '#3085d6'
+                });
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Thành công',
+                    text: data.message || 'Thao tác đã được thực hiện thành công.',
+                    confirmButtonColor: '#3085d6',
+                    timer: 2000,
+                    timerProgressBar: true
+                }).then(() => {
+                    // Làm mới trang sau khi thành công
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Thất bại',
+                    text: data.message || 'Không thể thực hiện thao tác, vui lòng thử lại.',
+                    confirmButtonColor: '#3085d6'
+                });
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Lỗi',
+                text: 'Đã xảy ra lỗi khi gửi yêu cầu. Vui lòng kiểm tra kết nối và thử lại.',
+                confirmButtonColor: '#3085d6'
+            });
+        }
+    }
+
+    // Khôi phục bản ghi
+    function restoreItem(id, entityType) {
+        const actionName = '@Model.RestoreActionName';
+        if (!actionName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Không hỗ trợ',
+                text: 'Loại dữ liệu này không hỗ trợ khôi phục.',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Xác nhận khôi phục',
+            text: 'Bạn có chắc chắn muốn khôi phục bản ghi này không?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Có, khôi phục',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Tạo URL dựa trên action name và entity type
+                const baseUrl = '@Url.Content("~/")';
+                let url = '';
+                
+                if (entityType === 'user') {
+                    // User ID là string (GUID), cần encode
+                    url = `${baseUrl}Admin/Trash/${actionName}/${encodeURIComponent(id)}`;
+                } else {
+                    // Banner, Product, Category ID là int
+                    url = `${baseUrl}Admin/Trash/${actionName}/${id}`;
+                }
+                
+                sendTrashAction(url, actionName);
+            }
+        });
+    }
+
+    // Xóa vĩnh viễn bản ghi
+    function deletePermanently(id, entityType) {
+        const actionName = '@Model.DeleteActionName';
+        if (!actionName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Không hỗ trợ',
+                text: 'Loại dữ liệu này không hỗ trợ xóa vĩnh viễn.',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Cảnh báo!',
+            text: 'Bạn có chắc chắn muốn xóa vĩnh viễn bản ghi này không? Hành động này không thể hoàn tác!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Có, xóa vĩnh viễn',
+            cancelButtonText: 'Hủy',
+            dangerMode: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Tạo URL dựa trên action name và entity type
+                const baseUrl = '@Url.Content("~/")';
+                let url = '';
+                
+                if (entityType === 'user') {
+                    // User ID là string (GUID), cần encode
+                    url = `${baseUrl}Admin/Trash/${actionName}/${encodeURIComponent(id)}`;
+                } else {
+                    // Banner, Product, Category ID là int
+                    url = `${baseUrl}Admin/Trash/${actionName}/${id}`;
+                }
+                
+                sendTrashAction(url, actionName);
+            }
+        });
+    }
+</script>
+

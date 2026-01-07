@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "Thanh Toán Thành Công";
+    var orderNumber = ViewBag.OrderNumber;
+    var orderId = ViewBag.OrderId;
+    var totalAmount = ViewBag.TotalAmount;
+    var paymentMethod = ViewBag.PaymentMethod as string ?? "MOMO";
+    var transId = ViewBag.TransId as string;
+    var message = ViewBag.Message as string;
+}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="fa-solid fa-circle-check text-success" style="font-size: 5rem;"></i>
+                    </div>
+
+                    <h2 class="text-success fw-bold mb-3">Thanh Toán Thành Công!</h2>
+                    <p class="text-muted mb-4">
+                        Cảm ơn bạn đã thanh toán. Đơn hàng của bạn đã được thanh toán thành công và đang được xử lý.
+                    </p>
+
+                    <div class="alert alert-success mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Mã Đơn Hàng:</strong>
+                            <span class="fs-6 fw-bold">@orderNumber</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Tổng Tiền:</strong>
+                            <span class="text-danger fs-5 fw-bold">@totalAmount.ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Phương Thức Thanh Toán:</strong>
+                            <span class="text-dark">@paymentMethod</span>
+                        </div>
+                        @if (paymentMethod == "MOMO" && !string.IsNullOrEmpty(transId))
+                        {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Mã Giao Dịch MOMO:</strong>
+                            <span class="">@transId</span>
+                        </div>
+                        }
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>Trạng Thái:</strong>
+                            <span class="">Đã Xác Nhận</span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-info-circle me-2"></i>
+                        Đơn hàng của bạn đã được thanh toán thành công và đang trong quá trình xử lý.
+                        Chúng tôi sẽ liên hệ với bạn để cập nhật tình trạng giao hàng.
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-muted mb-4">
+                            Bạn có thể xem chi tiết đơn hàng và theo dõi trạng thái giao hàng trong mục "Đơn Hàng Của Tôi".
+                        </p>
+
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a asp-area="Customer" asp-controller="OrderHistory" asp-action="Index" class="btn btn-danger btn-lg">
+                                <i class="fa-solid fa-list"></i> Xem Đơn Hàng Của Tôi
+                            </a>
+                            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa-solid fa-home"></i> Về Trang Chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Thanh toán thành công!',
+            text: 'Đơn hàng của bạn đã được thanh toán.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#198754'
+        });
+    </script>
+}
+

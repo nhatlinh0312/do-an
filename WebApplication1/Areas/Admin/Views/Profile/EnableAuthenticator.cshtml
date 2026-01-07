@@ -1,0 +1,147 @@
+@{
+    ViewData["Title"] = "Cấu hình ứng dụng xác thực hai lớp";
+    ViewData["ActivePage"] = WebApplication1.Helpers.ManageNavPages.TwoFactorAuthentication;
+}
+
+<div class="content p-0">
+    <div class="container mt-4 mb-4">
+        <h1>Cài đặt tài khoản</h1>
+        <div>
+            <h2>Thay đổi cài đặt tài khoản của bạn</h2>
+            <hr />
+            <div class="row">
+                <div class="col-md-3">
+                    <partial name="_ManageNav" />
+                </div>
+                <div class="col-md-9">
+                    <h3>@ViewData["Title"]</h3>
+                    
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            <i class="fa-solid fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fa-solid fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <p>Để sử dụng ứng dụng xác thực, hãy thực hiện theo các bước sau:</p>
+                            <ol class="list">
+                                <li>
+                                    <p>
+                                        Tải xuống một ứng dụng xác thực hai lớp, chẳng hạn như
+                                        <strong>Microsoft Authenticator</strong> dành cho
+                                        <a href="https://go.microsoft.com/fwlink/?Linkid=825072" target="_blank">Android</a> và
+                                        <a href="https://go.microsoft.com/fwlink/?Linkid=825073" target="_blank">iOS</a>,
+                                        hoặc <strong>Google Authenticator</strong> dành cho
+                                        <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&amp;hl=vi" target="_blank">Android</a> và
+                                        <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605?mt=8" target="_blank">iOS</a>.
+                                    </p>
+                                </li>
+                                <li class="mb-3">
+                                    <p>
+                                        Quét mã QR bên dưới hoặc nhập thủ công khóa sau vào ứng dụng xác thực:
+                                        <kbd>@ViewData["SharedKey"]</kbd>.
+                                        <br />Lưu ý: khoảng trắng và chữ hoa/thường không quan trọng.
+                                    </p>
+                                    <div id="qrCode"></div>
+                                    <div id="qrCodeData" data-url="@ViewData["AuthenticatorUri"]" style="display: none;"></div>
+                                </li>
+                                <li>
+                                    <p>
+                                        Sau khi quét mã QR hoặc nhập khóa, ứng dụng xác thực sẽ tạo ra một mã bảo mật duy nhất.
+                                        <br />Nhập mã đó vào ô bên dưới để xác nhận cấu hình.
+                                    </p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <form id="verify-code-form" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <div class="mb-3">
+                                                    <label for="code" class="form-label fw-medium">Mã xác minh</label>
+                                                    <input type="text" class="form-control" id="code" name="code" 
+                                                           autocomplete="off" placeholder="Nhập mã xác minh" 
+                                                           maxlength="7" required />
+                                                    <span class="text-danger" id="codeError"></span>
+                                                </div>
+                                                <button type="submit" class="btn btn-danger w-100">
+                                                    <i class="fa-solid fa-check me-2"></i>Xác minh
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script type="text/javascript" src="~/lib/qrcode.min.js"></script>
+    <script type="text/javascript" src="~/js/qr.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#verify-code-form').on('submit', function (e) {
+                e.preventDefault();
+                
+                var code = $('#code').val().trim();
+                if (!code) {
+                    $('#codeError').text('Mã xác minh không được để trống');
+                    return;
+                }
+
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                
+                $.ajax({
+                    url: '@Url.Action("EnableAuthenticator", "Profile", new { area = "Admin" })',
+                    type: 'POST',
+                    data: {
+                        code: code,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: response.message || 'Ứng dụng xác thực đã được xác minh',
+                                timer: 2000,
+                                showConfirmButton: false
+                            }).then(() => {
+                                if (response.redirectUrl) {
+                                    window.location.href = response.redirectUrl;
+                                } else {
+                                    window.location.href = '@Url.Action("TwoFactorAuthentication", "Profile", new { area = "Admin" })';
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: response.message || 'Mã xác minh không hợp lệ'
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: 'Đã xảy ra lỗi khi xác minh. Vui lòng thử lại sau.'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}
+

@@ -1,0 +1,370 @@
+@model WebApplication1.Areas.Admin.ViewModels.NewsViewModel
+@inject IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "Thêm Tin Tức";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-semibold">Thêm Tin Tức Mới</h5>
+            <p class="mb-0 text-muted">Sử dụng CKEditor 5 để soạn nội dung dễ dàng</p>
+        </div>
+        <a asp-area="Admin" asp-controller="News" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="px-5 py-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <form id="createNewsForm" method="post" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="mb-3">
+                                <label asp-for="Title" class="form-label fw-semibold"></label>
+                                <input asp-for="Title" class="form-control" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Slug" class="form-label fw-semibold"></label>
+                                <input asp-for="Slug" class="form-control" />
+                                <small class="text-muted">Slug sẽ được dùng cho URL. Có thể tự chỉnh.</small>
+                                <span asp-validation-for="Slug" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Summary" class="form-label fw-semibold"></label>
+                                <textarea asp-for="Summary" rows="3" class="form-control"></textarea>
+                                <span asp-validation-for="Summary" class="text-danger"></span>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Nội dung</label>
+                                <textarea asp-for="Content" id="contentEditor" rows="15" class="form-control"></textarea>
+                                <span asp-validation-for="Content" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Ảnh đại diện</label>
+                                <input asp-for="NewImage" class="form-control" type="file" accept="image/*" required />
+                                <small class="text-muted">Kích thước khuyên dùng 1200x600px.</small>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="CategoryId" class="form-label fw-semibold">Danh mục</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    @foreach (var option in Model.CategoryOptions)
+                                    {
+                                        <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Tags" class="form-label fw-semibold"></label>
+                                <input asp-for="Tags" class="form-control" placeholder="VD: pickleball, giải đấu..." />
+                                <small class="text-muted">Ngăn cách bằng dấu phẩy.</small>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="MetaDescription" class="form-label fw-semibold"></label>
+                                <textarea asp-for="MetaDescription" rows="3" class="form-control" placeholder="Mô tả ngắn cho SEO"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="MetaKeywords" class="form-label fw-semibold"></label>
+                                <input asp-for="MetaKeywords" class="form-control" placeholder="Từ khóa SEO, cách nhau bởi dấu phẩy" />
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="PublishedAt" class="form-label fw-semibold"></label>
+                                <input asp-for="PublishedAt" type="datetime-local" class="form-control" />
+                                <small class="text-muted">Nếu bỏ trống, hệ thống sẽ tự set khi xuất bản.</small>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input asp-for="IsPublished" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="IsPublished" class="form-check-label">Xuất bản ngay</label>
+                            </div>
+                            <div class="form-check form-switch mb-4">
+                                <input asp-for="IsFeatured" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="IsFeatured" class="form-check-label">Đánh dấu tin nổi bật</label>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Lưu bài viết
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/admin-slug.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+    <script>
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            AdminSlug.initSlugAutoSync({
+                source: '#Title',
+                target: '#Slug',
+                form: '#createNewsForm'
+            });
+        });
+
+        // Khởi tạo CKEditor 5
+        ClassicEditor
+            .create(document.querySelector('#contentEditor'), {
+                toolbar: {
+                    items: [
+                        'heading', '|',
+                        'bold', 'italic', '|',
+                        'numberedList', 'bulletedList', '|',
+                        'link', 'insertTable', '|',
+                        'blockQuote', '|',
+                        'undo', 'redo'
+                    ],
+                    shouldNotGroupWhenFull: true
+                },
+                heading: {
+                    options: [
+                        { model: 'paragraph', title: 'Đoạn văn', class: 'ck-heading_paragraph' },
+                        { model: 'heading1', view: 'h1', title: 'Tiêu đề 1', class: 'ck-heading_heading1' },
+                        { model: 'heading2', view: 'h2', title: 'Tiêu đề 2', class: 'ck-heading_heading2' },
+                        { model: 'heading3', view: 'h3', title: 'Tiêu đề 3', class: 'ck-heading_heading3' },
+                        { model: 'heading4', view: 'h4', title: 'Tiêu đề 4', class: 'ck-heading_heading4' }
+                    ]
+                },
+                language: 'vi',
+                // Cấu hình xử lý paste để loại bỏ font và style không mong muốn
+                pasteFromOffice: {
+                    enabled: true,
+                    forcePlainText: false
+                },
+                // Loại bỏ các thuộc tính không cần thiết khi paste
+                htmlSupport: {
+                    allow: [
+                        {
+                            name: /.*/,
+                            attributes: true,
+                            classes: true,
+                            styles: false // Không cho phép inline styles
+                        }
+                    ]
+                },
+                table: {
+                    contentToolbar: [
+                        'tableColumn',
+                        'tableRow',
+                        'mergeTableCells',
+                        'tableCellProperties',
+                        'tableProperties'
+                    ]
+                },
+                link: {
+                    decorators: {
+                        openInNewTab: {
+                            mode: 'manual',
+                            label: 'Mở trong tab mới',
+                            attributes: {
+                                target: '_blank',
+                                rel: 'noopener noreferrer'
+                            }
+                        }
+                    }
+                }
+            })
+            .then(editor => {
+                window.editor = editor;
+
+                // Hàm helper để làm sạch HTML - loại bỏ font và style không mong muốn
+                function cleanPastedHTML(html) {
+                    if (!html) return html;
+                    
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+                    
+                    // Loại bỏ các thuộc tính font từ tất cả các phần tử
+                    const allElements = tempDiv.querySelectorAll('*');
+                    allElements.forEach(el => {
+                        // Loại bỏ các thuộc tính font
+                        el.removeAttribute('font-family');
+                        el.removeAttribute('font-size');
+                        el.removeAttribute('color');
+                        el.removeAttribute('face');
+                        el.removeAttribute('font-weight');
+                        el.removeAttribute('font-style');
+                        
+                        // Xử lý style - loại bỏ các thuộc tính font
+                        if (el.hasAttribute('style')) {
+                            const style = el.getAttribute('style');
+                            const cleanedStyle = style
+                                .split(';')
+                                .filter(prop => {
+                                    const trimmed = prop.trim();
+                                    if (!trimmed) return false;
+                                    const key = trimmed.split(':')[0].trim().toLowerCase();
+                                    return !['font-family', 'font-size', 'color', 'font-weight', 'font-style', 'text-decoration'].includes(key);
+                                })
+                                .join(';');
+                            
+                            if (cleanedStyle.trim()) {
+                                el.setAttribute('style', cleanedStyle);
+                            } else {
+                                el.removeAttribute('style');
+                            }
+                        }
+                    });
+                    
+                    return tempDiv.innerHTML;
+                }
+
+                // Lắng nghe sự kiện paste trên editor element
+                const editorElement = editor.ui.getEditableElement();
+                let pasteTimeout = null;
+                
+                editorElement.addEventListener('paste', function() {
+                    // Đợi một chút để CKEditor xử lý paste xong
+                    if (pasteTimeout) clearTimeout(pasteTimeout);
+                    pasteTimeout = setTimeout(() => {
+                        const currentData = editor.getData();
+                        const cleanedData = cleanPastedHTML(currentData);
+                        
+                        // Chỉ cập nhật nếu có thay đổi
+                        if (cleanedData !== currentData) {
+                            editor.setData(cleanedData);
+                        }
+                    }, 200);
+                }, true);
+
+                // Cấu hình upload adapter cho ảnh
+                editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+                    return {
+                        upload: () => {
+                            return new Promise((resolve, reject) => {
+                                loader.file.then(file => {
+                                    const formData = new FormData();
+                                    formData.append('file', file);
+
+                                    fetch('/Admin/News/UploadImage', {
+                                        method: 'POST',
+                                        headers: {
+                                            'RequestVerificationToken': token
+                                        },
+                                        body: formData
+                                    })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.success) {
+                                                resolve({ default: data.url });
+                                            } else {
+                                                reject(data.message || 'Upload không thành công');
+                                            }
+                                        })
+                                        .catch(error => {
+                                            console.error('Upload error:', error);
+                                            reject('Lỗi khi upload ảnh');
+                                        });
+                                });
+                            });
+                        },
+                        abort: () => {
+                            // Hủy upload nếu cần
+                        }
+                    };
+                };
+
+                // Lưu nội dung khi thay đổi
+                editor.model.document.on('change:data', () => {
+                    editor.updateSourceElement();
+                });
+            })
+            .catch(error => {
+                console.error('CKEditor initialization error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi khởi tạo editor',
+                    text: 'Không thể khởi tạo CKEditor. Vui lòng tải lại trang.'
+                });
+            });
+
+        document.getElementById('Title').addEventListener('input', function () {
+            const title = this.value;
+            const slug = title.toLowerCase()
+                .replace(/ /g, '-')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'd')
+                .replace(/[^a-z0-9\-]/g, '')
+                .replace(/\-+/g, '-')
+                .replace(/^-+|-+$/g, '');
+            document.getElementById('Slug').value = slug;
+        });
+
+        document.getElementById('createNewsForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!token) {
+                Swal.fire({ icon: 'error', title: 'Thiếu token', text: 'Không tìm thấy token xác thực.' });
+                return;
+            }
+
+            // Đảm bảo CKEditor đã lưu nội dung vào textarea
+            if (window.editor) {
+                window.editor.updateSourceElement();
+            }
+
+            const formData = new FormData(this);
+
+            Swal.fire({
+                title: 'Đang lưu bài viết...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            fetch('/Admin/News/Create', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công',
+                            text: data.message || 'Đã tạo tin tức.',
+                            timer: 1800,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = data.redirectUrl || '/Admin/News';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: data.message || 'Không thể tạo tin tức.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi',
+                        text: 'Đã xảy ra lỗi khi gửi dữ liệu.'
+                    });
+                });
+        });
+    </script>
+}
+
+
+
+

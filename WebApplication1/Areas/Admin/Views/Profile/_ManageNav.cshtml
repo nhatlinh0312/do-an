@@ -1,0 +1,45 @@
+@using WebApplication1.Helpers
+@inject Microsoft.AspNetCore.Identity.SignInManager<WebApplication1.Models.Entities.User> SignInManager
+@{
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+<style>
+    .nav-pills .nav-link {
+        color: #495057;
+        border-radius: 0.375rem;
+        margin-bottom: 0.25rem;
+        transition: all 0.3s ease;
+    }
+    .nav-pills .nav-link:hover {
+        background-color: #f8f9fa;
+        color: #dc3545;
+    }
+    .nav-pills .nav-link.active {
+        background-color: #dc3545;
+        color: white;
+        font-weight: 600;
+    }
+    .nav-pills .nav-link i {
+        width: 20px;
+        text-align: center;
+    }
+</style>
+<ul class="nav nav-pills flex-column">
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.IndexNavClass(ViewContext)" id="profile" asp-area="Admin" asp-controller="Profile" asp-action="Index">
+            <i class="fa-solid fa-user me-2"></i>Thông tin
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext)" id="change-password" asp-area="Admin" asp-controller="Profile" asp-action="ChangePassword">
+            <i class="fa-solid fa-key me-2"></i>Đổi mật khẩu
+        </a>
+    </li>
+    @* External logins được quản lý qua Identity, không hiển thị trong admin *@
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext)" id="two-factor" asp-area="Admin" asp-controller="Profile" asp-action="TwoFactorAuthentication">
+            <i class="fa-solid fa-shield-halved me-2"></i>Xác minh 2 lớp
+        </a>
+    </li>
+</ul>
+

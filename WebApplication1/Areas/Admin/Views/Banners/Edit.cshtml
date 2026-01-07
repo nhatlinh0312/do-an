@@ -1,0 +1,178 @@
+@model WebApplication1.Areas.Admin.ViewModels.BannerViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Banner";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Chỉnh Sửa Banner</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-body">
+                        <form id="editBannerForm" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+
+                            <div class="form-group mb-3">
+                                <label class="control-label">Ảnh Banner Hiện Tại</label>
+                                <div class="mb-2">
+                                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                    {
+                                        <img src="@Model.ImageUrl" alt="Current Banner" class="img-fluid" style="max-height: 200px;">
+                                    }
+                                </div>
+                                <label class="control-label">Chọn Ảnh Mới (tùy chọn)</label>
+                                <input type="file" name="NewImage" class="form-control" accept="image/*" />
+                                <small class="form-text text-muted">Để trống nếu không muốn thay đổi ảnh. Khuyến nghị kích thước 1920x600px.</small>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="DisplayOrder" class="control-label">Thứ Tự Hiển Thị</label>
+                                <input asp-for="DisplayOrder" class="form-control" type="number" min="0" max="999" />
+                                <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                                <small class="form-text text-muted">Số thứ tự hiển thị (thấp hơn sẽ hiển thị trước). Giá trị từ 0 đến 999.</small>
+                            </div>
+
+                            <div class="form-group form-check mb-3">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive" />
+                                <label class="form-check-label" asp-for="IsActive">Kích hoạt</label>
+                            </div>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <hr class="my-4" />
+                                <div class="alert alert-info mb-4">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-info-circle me-2"></i>Thông tin Audit (Chỉ Admin)
+                                    </h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 bg-light">
+                                                <label class="text-muted small mb-1 d-block">Tạo bởi</label>
+                                                @if (!string.IsNullOrEmpty(Model.CreatedByName))
+                                                {
+                                                    <div class="fw-semibold">@Model.CreatedByName</div>
+                                                    <small class="text-muted">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 bg-light">
+                                                <label class="text-muted small mb-1 d-block">Cập nhật bởi</label>
+                                                @if (!string.IsNullOrEmpty(Model.UpdatedByName))
+                                                {
+                                                    <div class="fw-semibold">@Model.UpdatedByName</div>
+                                                    @if (Model.UpdatedAt.HasValue)
+                                                    {
+                                                        <small class="text-muted">@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-3 bg-light">
+                                                <label class="text-muted small mb-1 d-block">Xóa bởi</label>
+                                                @if (!string.IsNullOrEmpty(Model.DeletedByName))
+                                                {
+                                                    <div class="fw-semibold text-danger">@Model.DeletedByName</div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">Cập Nhật Banner</button>
+                                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('editBannerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const bannerId = document.querySelector('input[name="Id"]').value;
+
+            // Show loading
+            Swal.fire({
+                title: 'Đang xử lý...',
+                html: 'Đang cập nhật banner',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch(`/Admin/Banners/Edit/${bannerId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    Swal.close();
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: data.message || 'Banner đã được cập nhật thành công.',
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            window.location.href = '/Admin/Banners/Index';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: data.message || 'Có lỗi xảy ra khi cập nhật banner.'
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Đã có lỗi xảy ra khi gửi yêu cầu.'
+                    });
+                });
+        });
+    </script>
+}

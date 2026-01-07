@@ -1,0 +1,25 @@
+﻿@page
+@model Disable2faModel
+@{
+    ViewData["Title"] = "Tắt xác minh 2 lớp (2FA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>@ViewData["Title"]</h3>
+
+<div class="alert alert-warning" role="alert">
+    <p>
+        <strong>Hành động này chỉ tắt 2FA.</strong>
+    </p>
+    <p>
+        Tắt 2FA không thay đổi các khóa được sử dụng trong app xác thực. Nếu bạn muốn thay đổi khóa
+        được sử dụng trong ứng dụng xác thực, bạn nên <a asp-page="./ResetAuthenticator">đặt lại khóa xác thực của mình.</a>
+    </p>
+</div>
+
+<div>
+    <form method="post">
+        <button class="btn btn-danger" type="submit">Tắt 2FA</button>
+    </form>
+</div>

@@ -1,0 +1,114 @@
+@model WebApplication1.Areas.Admin.ViewModels.OrderStatusHistoryListViewModel
+@{
+    ViewData["Title"] = "Lịch Sử Trạng Thái Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var statusOptions = ViewBag.StatusOptions as IEnumerable<string> ?? Enumerable.Empty<string>();
+}
+
+<div class="container-fluid p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-semibold text-danger mb-1">Lịch Sử Trạng Thái Đơn Hàng</h2>
+            <p class="text-muted mb-0">Theo dõi những lần cập nhật trạng thái gần đây nhất (tối đa 200 bản ghi mới nhất).</p>
+        </div>
+        <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-2"></i>Quay lại danh sách đơn hàng
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form class="row g-3 align-items-end" method="get" asp-action="History">
+                <div class="col-md-4">
+                    <label class="form-label fw-medium">Từ khóa</label>
+                    <input type="text" name="search" value="@Model.Search" class="form-control"
+                           placeholder="Mã đơn / Người thao tác / Ghi chú">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium">Trạng thái mới</label>
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        @foreach (var option in statusOptions)
+                        {
+                            <option value="@option" selected="@(option == Model.Status ? "selected" : null)">
+                                @option
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-medium">Từ ngày</label>
+                    <input type="date" name="dateFrom" value="@Model.DateFrom" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-medium">Đến ngày</label>
+                    <input type="date" name="dateTo" value="@Model.DateTo" class="form-control">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Mã đơn</th>
+                            <th>Trạng thái cũ</th>
+                            <th>Trạng thái mới</th>
+                            <th>Người thao tác</th>
+                            <th>Thời gian</th>
+                            <th>Ghi chú</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Histories.Any())
+                        {
+                            var index = 1;
+                            foreach (var item in Model.Histories)
+                            {
+                                <tr>
+                                    <td>@(index++)</td>
+                                    <td>
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@item.OrderId"
+                                           class="fw-semibold text-decoration-none">
+                                            @item.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td><span class="badge bg-secondary">@item.OldStatus</span></td>
+                                    <td><span class="badge bg-success">@item.NewStatus</span></td>
+                                    <td>@item.ChangedByDisplay</td>
+                                    <td>@item.ChangedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)</td>
+                                    <td>
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@item.OrderId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Xem đơn
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Không tìm thấy bản ghi nào khớp bộ lọc hiện tại.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

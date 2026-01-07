@@ -1,0 +1,181 @@
+﻿@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Truy cập bị từ chối";
+}
+
+<style>
+    .access-denied-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .access-denied-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .access-denied-icon {
+        font-size: 5rem;
+        color: #ff6b6b;
+        margin-bottom: 1.5rem;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    .access-denied-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .access-denied-message {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .access-denied-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-access-denied {
+        padding: 0.75rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary-access {
+        background: linear-gradient(135deg, #ce010b 0%, #ff6b6b 100%);
+        color: white;
+    }
+
+    .btn-primary-access:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+        color: white;
+    }
+
+    .btn-secondary-access {
+        background: #f8f9fa;
+        color: #495057;
+        border: 2px solid #e9ecef;
+    }
+
+    .btn-secondary-access:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        color: #495057;
+    }
+
+    .access-denied-info {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border: 2px solid #ffc107;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 2rem;
+        color: #856404;
+    }
+
+    .access-denied-info i {
+        margin-right: 0.5rem;
+        color: #ffc107;
+    }
+
+    @@media (max-width: 768px) {
+        .access-denied-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .access-denied-title {
+            font-size: 2rem;
+        }
+
+        .access-denied-icon {
+            font-size: 4rem;
+        }
+
+        .access-denied-actions {
+            flex-direction: column;
+        }
+
+        .btn-access-denied {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="access-denied-container">
+    <div class="access-denied-card">
+        <div class="access-denied-icon">
+            <i class="fa-solid fa-ban"></i>
+        </div>
+        
+        <h1 class="access-denied-title">@ViewData["Title"]</h1>
+        
+        <p class="access-denied-message">
+            Rất tiếc, bạn không có quyền truy cập vào trang này. 
+            Vui lòng liên hệ quản trị viên nếu bạn cần quyền truy cập.
+        </p>
+
+        <div class="access-denied-info">
+            <i class="fa-solid fa-info-circle"></i>
+            <strong>Lưu ý:</strong> Nếu bạn cho rằng đây là lỗi, vui lòng đăng nhập lại hoặc liên hệ bộ phận hỗ trợ.
+        </div>
+
+        <div class="access-denied-actions">
+            <a href="/" class="btn-access-denied btn-primary-access">
+                <i class="fa-solid fa-home"></i>
+                Về Trang Chủ
+            </a>
+            <a href="javascript:history.back()" class="btn-access-denied btn-secondary-access">
+                <i class="fa-solid fa-arrow-left"></i>
+                Quay Lại
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>&#x110;&#x103;ng Nh&#x1EAD;p</title>
+    <script type="importmap">{
+  "imports": {
+    "./js/bootstrap.bundle.min.js": "./js/bootstrap.bundle.min.ewlfan6149.js",
+    "./js/cart.js": "./js/cart.grystjd8fj.js",
+    "./js/jquery.min.js": "./js/jquery.min.dj9w1mu4to.js",
+    "./js/qr.js": "./js/qr.1jcqog263d.js",
+    "./js/search.js": "./js/search.csfpo4n3dd.js",
+    "./js/site.js": "./js/site.fr7q2aak1r.js",
+    "./js/utils.js": "./js/utils.9lhicra9te.js",
+    "./lib/bootstrap/dist/js/bootstrap.bundle.js": "./lib/bootstrap/dist/js/bootstrap.bundle.6cfz1n2cew.js",
+    "./lib/bootstrap/dist/js/bootstrap.bundle.min.js": "./lib/bootstrap/dist/js/bootstrap.bundle.min.493y06b0oq.js",
+    "./lib/bootstrap/dist/js/bootstrap.esm.min.js": "./lib/bootstrap/dist/js/bootstrap.esm.min.jj8uyg4cgr.js",
+    "./lib/bootstrap/dist/js/bootstrap.esm.js": "./lib/bootstrap/dist/js/bootstrap.esm.vr1egmr9el.js",
+    "./lib/bootstrap/dist/js/bootstrap.min.js": "./lib/bootstrap/dist/js/bootstrap.min.63fj8s7r0e.js",
+    "./lib/bootstrap/dist/js/bootstrap.js": "./lib/bootstrap/dist/js/bootstrap.notf2xhcfb.js",
+    "./lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.js": "./lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.47otxtyo56.js",
+    "./lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js": "./lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.4v8eqarkd7.js",
+    "./lib/jquery-validation/dist/additional-methods.js": "./lib/jquery-validation/dist/additional-methods.ilo7uva0vt.js",
+    "./lib/jquery-validation/dist/additional-methods.min.js": "./lib/jquery-validation/dist/additional-methods.min.qlccset4i1.js",
+    "./lib/jquery-validation/dist/jquery.validate.js": "./lib/jquery-validation/dist/jquery.validate.lzl9nlhx6b.js",
+    "./lib/jquery-validation/dist/jquery.validate.min.js": "./lib/jquery-validation/dist/jquery.validate.min.ag7o75518u.js",
+    "./lib/jquery/dist/jquery.js": "./lib/jquery/dist/jquery.0i3buxo5is.js",
+    "./lib/jquery/dist/jquery.min.js": "./lib/jquery/dist/jquery.min.o1o13a6vjx.js",
+    "./lib/jquery/dist/jquery.slim.js": "./lib/jquery/dist/jquery.slim.2z0ns9nrw6.js",
+    "./lib/jquery/dist/jquery.slim.min.js": "./lib/jquery/dist/jquery.slim.min.muycvpuwrr.js",
+    "./lib/qrcode.min.js": "./lib/qrcode.min.h5gslb8p3n.js"
+  }
+}</script>
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.46ein0sx1k.css" />
+    <link rel="stylesheet" href="/css/site.lugek5hnai.css" />
+    <!-- CSS của TokyoLife -->
+    <link rel="stylesheet" href="/css/custom.4tby7fwzpt.css" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="shortcut icon" href="/img/icon/favicon.wusimci34d.webp" type="image/x-icon" />
+
+    <link rel="stylesheet" href="/css/site.lugek5hnai.css" />
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            /* Đảm bảo không có overflow ảnh hưởng đến sticky header */
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            /* Đảm bảo body không ảnh hưởng đến sticky */
+            position: relative;
+        }
+
+        .main-wrapper {
+            flex: 1 0 auto;
+            /* Đảm bảo content không bị che bởi sticky header */
+            position: relative;
+        }
+
+        .footer {
+            flex-shrink: 0;
+        }
+        
+        /* Đảm bảo header container không ảnh hưởng đến sticky */
+        body > div:first-child {
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header TokyoLife -->
+    
+
+
+<!-- Header Container - Không bọc trong div để tránh ảnh hưởng đến sticky -->
+<section class="header shadow-sm header-pc" id="mainHeader" style="position: sticky !important; top: 0 !important; z-index: 1030 !important; background: white !important; width: 100% !important;">
+        <div class="top_bar py-1">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-6 col-md-8 d-flex align-items-center">
+                        <ul class="navbar-nav d-flex flex-row gap-5">
+                            <li class="nav-item text-white ">
+                                <i class="fa-solid fa-envelope"></i>
+                                <a class="nav-link d-inline" href="mailto:pickleball@store.vn">pickleball@store.vn</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-xl-6 col-md-4 d-none d-md-flex justify-content-end align-items-center">
+                        <ul class="navbar-nav  d-flex flex-row flex-wrap fs-5 gap-3 text-white">
+                            <li><i class="fab fa-facebook"></i></li>
+                            <li><i class="fab fa-youtube"></i></li>
+                            <li><i class="fab fa-instagram"></i></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="header-sticky" class="w-100" sticky-scroll>
+            <div class="header_middle py-3 bg-menu-custom">
+                <div class="container">
+                    <div class="header-main-content d-flex align-items-center gap-3 position-relative" style="flex-wrap: nowrap; overflow: visible;">
+                        <!-- Left Section: Logo -->
+                        <div class="flex-shrink-0">
+                            <a href="/" class="d-flex align-items-center header-logo">
+                                <img src="/img/icon/logo.8sidatk34r.svg" class="img-fluid" style="max-height: 40px; width: auto;" />
+                            </a>
+                        </div>
+
+                        <!-- Center Section: Menu Items -->
+                        <div class="header-menu-container d-flex justify-content-center" style="flex: 1 1 auto; min-width: 0; transition: flex-grow 0.3s ease;">
+                            <ul class="navbar-nav d-flex flex-row align-items-center gap-4 mb-0 header-menu" style="white-space: nowrap;">
+                                <li class="nav-item">
+                                    <a href="/" class="nav-link fw-medium px-2">Trang Chủ</a>
+                                </li>
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle fw-medium px-2" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Sản Phẩm
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        
+<li><a class="dropdown-item" href="/Customer/Products">Tất Cả Sản Phẩm</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-cho-nguoi-moi-bat-dau">V&#x1EE3;t cho ng&#x1B0;&#x1EDD;i m&#x1EDB;i b&#x1EAF;t &#x111;&#x1EA7;u</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-cho-nguoi-choi-trung-cap">V&#x1EE3;t cho ng&#x1B0;&#x1EDD;i ch&#x1A1;i trung c&#x1EA5;p</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-danh-cho-nguoi-choi-chuyen-nghiep">V&#x1EE3;t d&#xE0;nh cho ng&#x1B0;&#x1EDD;i ch&#x1A1;i chuy&#xEA;n nghi&#x1EC7;p</a></li>
+
+                                    </ul>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium px-2" href="/Customer/News">Tin Tức</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Search Section: Inline Search Box -->
+                        <div class="header-search-container d-flex align-items-center flex-shrink-0">
+                            <div class="header-search-wrapper d-flex align-items-center position-relative">
+                                <button type="button" class="btn btn-link text-decoration-none p-0 d-flex align-items-center justify-content-center search-icon-btn" 
+                                        style="width: 40px; height: 40px; flex-shrink: 0;" 
+                                        aria-label="Tìm kiếm"
+                                        onmouseenter="showSearchBox()"
+                                        onclick="toggleSearchBox()">
+                                    <i class="fa-solid fa-magnifying-glass" style="font-size: 20px; color: #212529;"></i>
+                                </button>
+                                
+                                <!-- Inline Search Box -->
+                                <div id="inlineSearchBox" class="inline-search-box" style="display: none;">
+                                    <form id="searchForm" class="position-relative" role="search" aria-label="Tìm kiếm sản phẩm">
+                                        <input type="text" id="searchInput" class="form-control search-box"
+                                            placeholder="Tìm Kiếm Sản Phẩm . . ."
+                                            aria-label="Nhập từ khóa tìm kiếm"
+                                            autocomplete="off">
+
+                                        <button type="submit" class="btn btn-danger position-absolute top-0 end-0" aria-label="Tìm kiếm" style="height: 100%; border-radius: 0 0.375rem 0.375rem 0;">
+                                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Search Results - Đặt bên ngoài inlineSearchBox để không bị overflow hidden -->
+                                <div id="searchResults"
+                                    class="search-result position-absolute top-100 start-0 mt-2 rounded border shadow-sm bg-white"
+                                    style="display: none; max-height: 400px; overflow-y: auto; z-index: 1050;">
+                                    <table class="table table-striped mb-0">
+                                        <tbody id="searchResultsBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div id="searchNoResults"
+                                    class="search-result position-absolute top-100 start-0 mt-2 rounded border shadow-sm bg-white"
+                                    style="display: none; z-index: 1050;">
+                                    <div class="text-center p-3">
+                                        Không tìm thấy sản phẩm
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Section: Icons + User -->
+                        <div class="d-flex align-items-center gap-3 flex-shrink-0 header-icons">
+
+                            <!-- Giỏ Hàng -->
+                            <div class="position-relative header-icon-item">
+                                <a aria-label="Xem giỏ hàng" class="text-decoration-none d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="/Customer/CartItems">
+                                    <img src="/img/icon/icon-cart.8w9zlozf9u.svg" class="img-fluid icon-size-custom" alt="Giỏ hàng" />
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count-badge" id="cartCountBadge" style="display: none;">
+                                        <span id="cartCount">0</span>
+                                    </span>
+                                </a>
+                            </div>
+
+                            <!-- Đơn Hàng Của Tôi -->
+                            <div class="header-icon-item">
+                                <a aria-label="Theo dõi đơn hàng" class="text-decoration-none d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" href="/Customer/OrderHistory">
+                                    <img src="/img/icon/icon-tracking.q0kktlpx5z.svg" class="img-fluid icon-size-custom" alt="Theo dõi đơn hàng" />
+                                </a>
+                            </div>
+
+                            <!-- User Account -->
+                            <div class="header-user">
+                                    <div class="dropdown">
+                                        <div class="cursor-pointer dropdown-toggle d-flex align-items-center gap-2"
+                                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <img src="/img/icon/icon-user.4xxug4iw8x.svg" class="img-fluid icon-size-custom" />
+                                            <span class="d-none d-lg-inline text-dark fw-medium">Tài Khoản</span>
+                                        </div>
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" href="/Identity/Account/Register">
+                                                    Đăng Ký
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="/Identity/Account/Login">Đăng Nhập</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Mobile Header - Sticky -->
+<section class="header-mobile bg-menu-custom" id="mobileHeader" style="position: sticky !important; top: 0 !important; z-index: 1030 !important; background: #faefda !important; width: 100% !important;">
+        <div class="p-3">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-6">
+                    <a href="/">
+                        <img src="/img/icon/logo.8sidatk34r.svg" class="img-fluid">
+                    </a>
+                </div>
+
+                <div class="col-6 text-end">
+                    <span class="" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false"
+                        aria-controls="collapseExample">
+                        <i class="fa-solid fa-bars fs-3"></i>
+                    </span>
+                </div>
+
+                <div class="collapse" id="collapseExample">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="/">Trang Chủ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                Sản Phẩm
+                            </a>
+                            <ul class="dropdown-menu">
+                                
+<li><a class="dropdown-item" href="/Customer/Products">Tất Cả Sản Phẩm</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-cho-nguoi-moi-bat-dau">V&#x1EE3;t cho ng&#x1B0;&#x1EDD;i m&#x1EDB;i b&#x1EAF;t &#x111;&#x1EA7;u</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-cho-nguoi-choi-trung-cap">V&#x1EE3;t cho ng&#x1B0;&#x1EDD;i ch&#x1A1;i trung c&#x1EA5;p</a></li>
+    <li><a class="dropdown-item" href="/Customer/Products?categorySlug=vot-danh-cho-nguoi-choi-chuyen-nghiep">V&#x1EE3;t d&#xE0;nh cho ng&#x1B0;&#x1EDD;i ch&#x1A1;i chuy&#xEA;n nghi&#x1EC7;p</a></li>
+
+                            </ul>
+
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Customer/News">Tin Tức</a>
+                        </li>
+                    </ul>
+                    <form id="searchFormMobile" class="position-relative" role="search">
+                        <input id="searchInputMobile" class="form-control me-2" type="search"
+                            placeholder="Tìm Kiếm . . ." aria-label="Search">
+                        <button class="btn btn-danger position-absolute end-0 top-0" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                    <div class="mt-3">
+                            <a class="btn btn-outline-danger" href="/Identity/Account/Login">Đăng Nhập</a>
+                            <a class="btn btn-danger" href="/Identity/Account/Register">Đăng Ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<script>
+    let searchBoxVisible = false;
+    let searchHoverTimeout = null;
+
+    function showSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox && !searchBoxVisible) {
+            clearTimeout(searchHoverTimeout);
+            searchBox.style.display = 'block';
+            searchBoxVisible = true;
+            
+            // Add class để trigger CSS transition - menu sẽ co lại
+            if (menuContainer) {
+                menuContainer.classList.add('search-active');
+            }
+            
+            // Force reflow để trigger animation
+            requestAnimationFrame(() => {
+                searchBox.offsetHeight;
+            });
+            
+            // Focus vào input khi mở
+            setTimeout(() => {
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            }, 150);
+        }
+    }
+
+    function hideSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox && searchBoxVisible) {
+            // Delay để cho phép hover vào search box
+            searchHoverTimeout = setTimeout(() => {
+                const searchWrapper = document.querySelector('.header-search-wrapper');
+                if (searchWrapper && !searchWrapper.matches(':hover')) {
+                    searchBox.style.display = 'none';
+                    searchBoxVisible = false;
+                    
+                    // Remove class - menu sẽ expand lại
+                    if (menuContainer) {
+                        menuContainer.classList.remove('search-active');
+                    }
+                }
+            }, 200);
+        }
+    }
+
+    function toggleSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox) {
+            const isVisible = searchBox.style.display !== 'none';
+            searchBox.style.display = isVisible ? 'none' : 'block';
+            searchBoxVisible = !isVisible;
+            
+            if (menuContainer) {
+                if (!isVisible) {
+                    menuContainer.classList.add('search-active');
+                } else {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+            
+            if (!isVisible) {
+                // Force reflow để trigger animation
+                requestAnimationFrame(() => {
+                    searchBox.offsetHeight;
+                });
+                
+                // Focus vào input khi mở
+                setTimeout(() => {
+                    const searchInput = document.getElementById('searchInput');
+                    if (searchInput) {
+                        searchInput.focus();
+                    }
+                }, 150);
+            }
+        }
+    }
+
+    // Hover events
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchIcon = document.querySelector('.search-icon-btn');
+        const searchWrapper = document.querySelector('.header-search-wrapper');
+        
+        if (searchIcon && searchWrapper) {
+            // Show on hover
+            searchIcon.addEventListener('mouseenter', showSearchBox);
+            searchWrapper.addEventListener('mouseenter', function() {
+                clearTimeout(searchHoverTimeout);
+            });
+            
+            // Hide on mouse leave
+            searchWrapper.addEventListener('mouseleave', hideSearchBox);
+        }
+    });
+
+    // Đóng search box khi click bên ngoài
+    document.addEventListener('click', function(event) {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const searchWrapper = document.querySelector('.header-search-wrapper');
+        
+        if (searchBox && searchWrapper && searchBoxVisible) {
+            const isClickInside = searchWrapper.contains(event.target);
+            
+            if (!isClickInside) {
+                searchBox.style.display = 'none';
+                searchBoxVisible = false;
+                const menuContainer = document.querySelector('.header-menu-container');
+                if (menuContainer) {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+        }
+    });
+
+    // Đóng search box khi nhấn ESC
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const searchBox = document.getElementById('inlineSearchBox');
+            const menuContainer = document.querySelector('.header-menu-container');
+            if (searchBox && searchBoxVisible) {
+                searchBox.style.display = 'none';
+                searchBoxVisible = false;
+                if (menuContainer) {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+        }
+    });
+
+    // Thêm class 'scrolled' khi scroll để tăng shadow cho header
+    let lastScrollTop = 0;
+    const headerPC = document.getElementById('mainHeader');
+    const headerMobile = document.getElementById('mobileHeader');
+    
+    window.addEventListener('scroll', function() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Thêm class scrolled khi scroll xuống
+        if (scrollTop > 10) {
+            if (headerPC) {
+                headerPC.classList.add('scrolled');
+            }
+            if (headerMobile) {
+                headerMobile.classList.add('scrolled');
+            }
+        } else {
+            if (headerPC) {
+                headerPC.classList.remove('scrolled');
+            }
+            if (headerMobile) {
+                headerMobile.classList.remove('scrolled');
+            }
+        }
+        
+        lastScrollTop = scrollTop;
+    }, false);
+</script>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <main role="main" class="pb-3">
+                
+
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: var(--primary-color);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(206, 1, 11, 0.1);
+        outline: none;
+    }
+
+    .btn-auth {
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+    }
+
+    .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #ff6b6b;
+        text-decoration: underline;
+    }
+
+    .btn-google {
+        background: #fff;
+        border: 2px solid #db4437;
+        color: #db4437;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-google:hover {
+        background: #db4437;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(219, 68, 55, 0.3);
+    }
+
+    .divider {
+        margin: 1.5rem 0;
+    }
+</style>
+
+<main class="body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                </div>
+                <h1 class="auth-title">Đăng Nhập</h1>
+                <p class="auth-subtitle">Chào mừng bạn trở lại!</p>
+            </div>
+
+
+            <form id="account" method="post">
+                
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="Input_Email">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        Email
+                    </label>
+                    <input class="form-control form-control-custom" autocomplete="username" aria-required="true" placeholder="name@example.com" id="emailInput" type="email" data-val="true" data-val-email="The Email field is not a valid e-mail address." data-val-required="The Email field is required." name="Input.Email" value="" />
+                    <span class="text-danger field-validation-valid" data-valmsg-for="Input.Email" data-valmsg-replace="true"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom" for="Input_Password">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        Mật khẩu
+                    </label>
+                    <input class="form-control form-control-custom" autocomplete="current-password" aria-required="true" placeholder="Nhập mật khẩu" type="password" data-val="true" data-val-required="The Password field is required." id="Input_Password" name="Input.Password" />
+                    <span class="text-danger field-validation-valid" data-valmsg-for="Input.Password" data-valmsg-replace="true"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <button id="login-submit" type="submit" class="btn btn-auth">
+                        <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Đăng Nhập
+                    </button>
+                </div>
+
+                <div class="auth-links">
+                    <p class="mb-2">
+                        Bạn chưa có tài khoản?
+                        <a class="auth-link" href="/Identity/Account/Register?returnUrl=%2F">Đăng Ký Ngay</a>
+                    </p>
+                    <p class="mb-0">
+                        <a class="auth-link" href="/Identity/Account/ForgotPassword">Quên Mật Khẩu?</a>
+                    </p>
+                </div>
+            <input name="__RequestVerificationToken" type="hidden" value="CfDJ8InTQEue9xxFoz0qhGxIHqKxCrn4cDD69QK5kzCrV6uYNzvN7jr0AhzeZIM1JDCrt4qYZVaA_UEUBdYkGdp4F27WE9jvwcOh4boAMJ6HtJttKe3Cdp3keZLotQdHYtNTOC9VGFiWSG9EdVKH4S7ox7I" /></form>
+
+                <div class="mt-4">
+                    <div class="divider d-flex align-items-center my-4">
+                        <div class="flex-grow-1 border-top"></div>
+                        <span class="px-3 text-muted">Hoặc</span>
+                        <div class="flex-grow-1 border-top"></div>
+                    </div>
+
+                    <form id="external-account" method="post" class="form-horizontal" action="/Identity/Account/ExternalLogin?returnUrl=%2F">
+                        <div>
+                                    <button type="submit" class="btn btn-google w-100 py-2 mb-2" name="provider" value="Google" title="Đăng nhập bằng tài khoản Google">
+                                        <i class="fab fa-google me-2" aria-hidden="true"></i>
+                                        Đăng Nhập Với Google
+                                    </button>
+                        </div>
+                    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8InTQEue9xxFoz0qhGxIHqKxCrn4cDD69QK5kzCrV6uYNzvN7jr0AhzeZIM1JDCrt4qYZVaA_UEUBdYkGdp4F27WE9jvwcOh4boAMJ6HtJttKe3Cdp3keZLotQdHYtNTOC9VGFiWSG9EdVKH4S7ox7I" /></form>
+                </div>
+        </div>
+    </div>
+</main>
+
+
+            </main>
+        </div>
+    </div>
+
+
+
+    <!-- Footer TokyoLife -->
+    <footer class="footer w-100 mt-5 shadow-lg">
+    <div class="container">
+        <div class="row border-bottom border-dark-subtle py-3 row-gap-5">
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">VỀ PICKLEBALL STORE</h6>
+
+                <div class="group-ft">
+                    <span class="d-block fw-light mb-1">Giới thiệu về chúng tôi</span>
+                    <span class="d-block fw-light mb-1">Tại sao chọn chúng tôi</span>
+                    <span class="d-block fw-light mb-1">Hệ thống cửa hàng</span>
+                    <span class="d-block fw-light mb-1">Tin tức Pickleball</span>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">HỖ TRỢ KHÁCH HÀNG</h6>
+
+                <div class="group-ft">
+                    <span class="d-block fw-light mb-1">Hướng dẫn chọn vợt</span>
+                    <span class="d-block fw-light mb-1">Hướng dẫn đặt hàng</span>
+                    <span class="d-block fw-light mb-1">Phương thức thanh toán</span>
+                    <span class="d-block fw-light mb-1">Theo dõi đơn hàng</span>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">CHÍNH SÁCH</h6>
+
+                <div class="group-ft">
+                    <span class="d-block fw-light mb-1">Chính sách vận chuyển</span>
+                    <span class="d-block fw-light mb-1">Chính sách đổi trả</span>
+                    <span class="d-block fw-light mb-1">Điều kiện & Điều khoản</span>
+                    <span class="d-block fw-light mb-1">Chính sách bảo hành vợt</span>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">LIÊN HỆ</h6>
+
+                <div class="group-ft">
+                    <div class="group-top">
+                        <span class="d-block fw-bold mb-1">Tư Vấn Mua Hàng Online</span>
+                        <span class="d-block fw-light mb-1">Hotline: 1900 xxxx</span>
+                        <span class="d-block fw-light mb-1">Email: support@pickleballstore.vn</span>
+                        <span class="d-block fw-light mb-1">Giờ làm việc: 8:00 - 21:00 hằng ngày</span>
+                    </div>
+
+                    <div class="group-top mt-3">
+                        <span class="d-block fw-bold mb-1">Bảo Hành & Chăm Sóc Sản Phẩm</span>
+                        <span class="d-block fw-light mb-1">Hotline: 1900 yyyy</span>
+                        <span class="d-block fw-light mb-1">Email: warranty@pickleballstore.vn</span>
+                        <span class="d-block fw-light mb-1">Giờ làm việc: 8:00 - 21:00 hằng ngày</span>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="row mt-3 py-3 border-bottom border-dark-subtle align-items-center">
+            <div class="ft-left col-12 col-md-6">
+                <h6 class="text-left fw-bold mb-2">KẾT NỐI VỚI PICKLEBALL STORE</h6>
+
+                <div class="icon-socia d-flex align-items-center justify-content-start gap-4">
+                    <img src="/img/icon/icon-fb2.aaadg5cyp6.svg" class="img-fluid icon-footer-custom" alt="Facebook">
+                    <img src="/img/icon/icon-toptop.mra0vozdoe.svg" class="img-fluid icon-footer-custom" alt="TikTok">
+                    <img src="/img/icon/icon-zalo.f4jbakqm33.svg" class="img-fluid icon-footer-custom" alt="Zalo">
+                    <img src="/img/icon/icon-ytb.sdbr4g0eu4.svg" class="img-fluid icon-footer-custom" alt="YouTube">
+                </div>
+            </div>
+
+            <div class="ft-right col-12 col-md-6 d-flex align-items-end justify-content-md-end justify-content-start gap-3">
+                <div class="right-1">
+                    <img src="/img/icon/qrcode2.44r0b56yjg.svg" alt="QR Code">
+                </div>
+
+                <div class="right-2 d-flex flex-column gap-1 mt-4 m-md0">
+                    <img src="/img/icon/app_store.dnjxogzwnz.svg" alt="App Store">
+                    <img src="/img/icon/google_play.dem0eigs57.svg" alt="Google Play">
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3 justify-content-between flex-column flex-md-row">
+            <div class="col-8 ft-left d-flex flex-column gap-2">
+                <p class="mb-0 fs-6 fw-light">
+                    <strong>PICKLEBALL STORE</strong> - Chuyên cung cấp vợt Pickleball chính hãng
+                </p>
+                <p class="mb-0 fs-6 fw-light">
+                    Địa chỉ: Số 123 Đường Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội, Việt Nam
+                </p>
+                <p class="mb-0 fs-6 fw-light">Người đại diện: Nguyễn Minh Tuấn</p>
+                <p class="mb-0 fs-6 fw-light">
+                    Mã số thuế: 0109876543, ngày cấp ĐKKD 15/10/2023. Nơi cấp: Sở Kế hoạch và Đầu tư Hà Nội
+                </p>
+                <p class="mb-0 fs-6 fw-light">Điện thoại: 024.xxxx.xxxx</p>
+            </div>
+
+            <div class="col-4 d-flex justify-content-end">
+                <img src="/img/icon/bocongthuong (1).0oa9wj128f.svg" class="d-block img-fluid" width="200px" alt="Bộ Công Thương">
+            </div>
+
+        </div>
+    </div>
+
+    <div class="copyright text-bg-dark d-flex flex-column flex-md-row align-items-center justify-content-center gap-2 py-1 mt-3">
+        <span class="fw-bold">PICKLEBALL STORE</span>
+        <span>Copyright &copy; 2024 | All Rights Reserved</span>
+    </div>
+</footer>
+    <script src="/lib/jquery/dist/jquery.min.o1o13a6vjx.js"></script>
+    <script src="/lib/bootstrap/dist/js/bootstrap.bundle.min.493y06b0oq.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/utils.9lhicra9te.js"></script>
+    <script src="/js/site.fr7q2aak1r.js"></script>
+    <script src="/js/search.csfpo4n3dd.js"></script>
+    
+    <script src="/lib/jquery-validation/dist/jquery.validate.min.ag7o75518u.js"></script>
+<script src="/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.4v8eqarkd7.js"></script>
+
+    <script>
+        // Tự động focus vào password field nếu email đã được điền sẵn
+        document.addEventListener('DOMContentLoaded', function() {
+            var emailInput = document.getElementById('emailInput');
+            var passwordInput = document.querySelector('input[type="password"]');
+            
+            if (emailInput && emailInput.value && passwordInput) {
+                // Email đã được điền sẵn, focus vào password field
+                setTimeout(function() {
+                    passwordInput.focus();
+                }, 100);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

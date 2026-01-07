@@ -1,0 +1,812 @@
+﻿@using WebApplication1.Areas.Admin.ViewModels
+@model OrderListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Đơn Hàng";
+}
+
+
+@Html.AntiForgeryToken()
+
+
+<div class="content p-0">
+    <div class="px-5 py-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="mb-1 fw-bold text-dark">
+                    <i class="fa-solid fa-shopping-cart me-2 text-danger"></i>Quản Lý Đơn Hàng
+                </h2>
+                <p class="text-muted mb-0">
+                    Theo dõi và quản lý đơn hàng của khách hàng
+                    @if (!string.IsNullOrEmpty(Context.Request.Query["search"]))
+                    {
+                        <span class="badge bg-info ms-2">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>
+                            Tìm thấy @Model.TotalCount kết quả cho "@Context.Request.Query["search"]"
+                        </span>
+                    }
+                    else if (Model.TotalCount > 0)
+                    {
+                        <span class="badge bg-secondary ms-2">
+                            Tổng cộng: @Model.TotalCount đơn hàng
+                        </span>
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label fw-medium">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i>Tìm Kiếm
+                        </label>
+                        <div class="position-relative">
+                            <input type="text" class="form-control" id="searchInput" 
+                                   placeholder="Tìm theo mã đơn hàng, tên khách hàng, email, số điện thoại..."
+                                   value="@Context.Request.Query["search"]"
+                                   autocomplete="off">
+                            <!-- Dropdown gợi ý -->
+                            <div id="suggestionsDropdown" class="suggestions-dropdown" style="display: none;"></div>
+                        </div>
+                        <small class="form-text text-muted">
+                            <i class="fa-solid fa-info-circle me-1"></i>
+                            Tìm kiếm theo mã đơn hàng, tên khách hàng, email hoặc số điện thoại
+                        </small>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium">Trạng thái</label>
+                        <select class="form-select" id="statusFilter">
+                            @{
+                                var currentStatus = Context.Request.Query["status"].ToString();
+                            }
+                            @if (string.IsNullOrEmpty(currentStatus))
+                            {
+                                <option value="" selected>Tất cả trạng thái</option>
+                            }
+                            else
+                            {
+                                <option value="">Tất cả trạng thái</option>
+                            }
+                            @if (currentStatus == "Pending")
+                            {
+                                <option value="Pending" selected>Chờ Duyệt</option>
+                            }
+                            else
+                            {
+                                <option value="Pending">Chờ Duyệt</option>
+                            }
+                            @if (currentStatus == "Confirmed")
+                            {
+                                <option value="Confirmed" selected>Đã Xác Nhận</option>
+                            }
+                            else
+                            {
+                                <option value="Confirmed">Đã Xác Nhận</option>
+                            }
+                            @if (currentStatus == "Processing")
+                            {
+                                <option value="Processing" selected>Đang Xử Lý</option>
+                            }
+                            else
+                            {
+                                <option value="Processing">Đang Xử Lý</option>
+                            }
+                            @if (currentStatus == "Shipped")
+                            {
+                                <option value="Shipped" selected>Đã Giao Vận</option>
+                            }
+                            else
+                            {
+                                <option value="Shipped">Đã Giao Vận</option>
+                            }
+                            @if (currentStatus == "Delivered")
+                            {
+                                <option value="Delivered" selected>Đã Giao Hàng</option>
+                            }
+                            else
+                            {
+                                <option value="Delivered">Đã Giao Hàng</option>
+                            }
+                            @if (currentStatus == "Cancelled")
+                            {
+                                <option value="Cancelled" selected>Đã Hủy</option>
+                            }
+                            else
+                            {
+                                <option value="Cancelled">Đã Hủy</option>
+                            }
+                            @if (currentStatus == "Returned")
+                            {
+                                <option value="Returned" selected>Đã Hoàn Trả</option>
+                            }
+                            else
+                            {
+                                <option value="Returned">Đã Hoàn Trả</option>
+                            }
+                            @if (currentStatus == "Refunded")
+                            {
+                                <option value="Refunded" selected>Đã Hoàn Tiền</option>
+                            }
+                            else
+                            {
+                                <option value="Refunded">Đã Hoàn Tiền</option>
+                            }
+                            <!-- Giữ tương thích với dữ liệu cũ -->
+                            @if (currentStatus == "Success")
+                            {
+                                <option value="Success" selected>Đã Xác Nhận (Cũ)</option>
+                            }
+                            else
+                            {
+                                <option value="Success">Đã Xác Nhận (Cũ)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium">Từ ngày</label>
+                        <input type="date" class="form-control" id="dateFrom" value="@Context.Request.Query["dateFrom"]">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium">Đến ngày</label>
+                        <input type="date" class="form-control" id="dateTo" value="@Context.Request.Query["dateTo"]">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-secondary w-100" onclick="filterOrders()">
+                            <i class="fa-solid fa-filter me-2"></i>Lọc
+                        </button>
+                        <button class="btn btn-outline-secondary w-100 mt-2" onclick="clearFilters()">
+                            <i class="fa-solid fa-xmark me-2"></i>Xóa Lọc
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover table-striped mb-0" id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Mã Đơn Hàng</th>
+                    <th>Khách Hàng</th>
+                    <th>Tổng Tiền</th>
+                    <th>Trạng Thái</th>
+                    <th>Ngày Tạo</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+                @if (Model.Orders.Any())
+                {
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>@order.OrderNumber</td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.Total.ToString("N0")đ</td>
+                            <td>
+                                <span class="badge @order.StatusBadgeClass">@order.StatusDisplay</span>
+                            </td>
+                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    @if (order.Status == "Pending" || order.Status == "Success")
+                                    {
+                                        <button class="btn btn-sm btn-success" onclick="confirmOrder(@order.Id)" title="Xác nhận đơn hàng">
+                                            <i class="fas fa-check"></i> Xác Nhận
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="cancelOrder(@order.Id)" title="Hủy đơn hàng">
+                                            <i class="fas fa-times"></i> Hủy
+                                        </button>
+                                    }
+                                    else if (order.Status == "Confirmed")
+                                    {
+                                        <button class="btn btn-sm btn-primary" onclick="setProcessing(@order.Id)" title="Chuyển sang đang xử lý">
+                                            <i class="fas fa-box"></i> Xử Lý
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="cancelOrder(@order.Id)" title="Hủy đơn hàng">
+                                            <i class="fas fa-times"></i> Hủy
+                                        </button>
+                                    }
+                                    else if (order.Status == "Processing")
+                                    {
+                                        <button class="btn btn-sm btn-info" onclick="setShipped(@order.Id)" title="Chuyển sang đã giao vận">
+                                            <i class="fas fa-shipping-fast"></i> Giao Vận
+                                        </button>
+                                    }
+                                    else if (order.Status == "Shipped")
+                                    {
+                                        <button class="btn btn-sm btn-success" onclick="setDelivered(@order.Id)" title="Xác nhận đã giao hàng">
+                                            <i class="fas fa-check-circle"></i> Đã Giao
+                                        </button>
+                                        <button class="btn btn-sm btn-warning" onclick="setReturned(@order.Id)" title="Đánh dấu hoàn trả">
+                                            <i class="fas fa-undo"></i> Hoàn Trả
+                                        </button>
+                                    }
+                                    else if (order.Status == "Delivered")
+                                    {
+                                        <button class="btn btn-sm btn-warning" onclick="setReturned(@order.Id)" title="Đánh dấu hoàn trả">
+                                            <i class="fas fa-undo"></i> Hoàn Trả
+                                        </button>
+                                    }
+                                    else if (order.Status == "Returned" || order.Status == "Cancelled")
+                                    {
+                                        <button class="btn btn-sm btn-secondary" onclick="setRefunded(@order.Id)" title="Hoàn tiền cho khách hàng">
+                                            <i class="fas fa-money-bill-wave"></i> Hoàn Tiền
+                                        </button>
+                                    }
+
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                        <i class="fas fa-eye"></i> Chi Tiết
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            @if (!string.IsNullOrEmpty(Context.Request.Query["search"]))
+                            {
+                                <div>
+                                    <i class="fa-solid fa-search text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="text-muted mt-3 mb-0">Không tìm thấy đơn hàng nào phù hợp với từ khóa "<strong>@Context.Request.Query["search"]</strong>"</p>
+                                    <button class="btn btn-outline-secondary mt-3" onclick="clearFilters()">
+                                        <i class="fa-solid fa-xmark me-2"></i>Xóa bộ lọc
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div>
+                                    <i class="fa-solid fa-box-open text-muted" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <p class="text-muted mt-3 mb-0">Chưa có đơn hàng nào</p>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="w-100 d-flex align-items-center justify-content-center mt-3">
+                @Html.Pagination("Index", "Orders", Model.CurrentPage, Model.TotalPages)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterOrders() {
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (dateFrom) params.append('dateFrom', dateFrom);
+            if (dateTo) params.append('dateTo', dateTo);
+
+            window.location.href = `/Admin/Orders?${params.toString()}`;
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            window.location.href = '/Admin/Orders';
+        }
+
+        // Tính năng gợi ý tìm kiếm
+        let searchTimeout;
+        let selectedIndex = -1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const suggestionsDropdown = document.getElementById('suggestionsDropdown');
+
+            if (searchInput) {
+                // Lắng nghe sự kiện input để lấy gợi ý
+                searchInput.addEventListener('input', function(e) {
+                    const term = e.target.value.trim();
+                    
+                    // Xóa timeout trước đó
+                    clearTimeout(searchTimeout);
+                    
+                    // Ẩn dropdown nếu không có từ khóa
+                    if (term.length < 2) {
+                        suggestionsDropdown.style.display = 'none';
+                        selectedIndex = -1;
+                        return;
+                    }
+
+                    // Debounce: đợi 300ms sau khi người dùng ngừng gõ
+                    searchTimeout = setTimeout(function() {
+                        fetchSuggestions(term);
+                    }, 300);
+                });
+
+                // Xử lý phím mũi tên để điều hướng trong dropdown
+                searchInput.addEventListener('keydown', function(e) {
+                    const items = suggestionsDropdown.querySelectorAll('.suggestion-item');
+                    
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+                        updateSelectedItem(items);
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectedIndex = Math.max(selectedIndex - 1, -1);
+                        updateSelectedItem(items);
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (selectedIndex >= 0 && items[selectedIndex]) {
+                            selectSuggestion(items[selectedIndex].textContent);
+                        } else {
+                            filterOrders();
+                        }
+                    } else if (e.key === 'Escape') {
+                        suggestionsDropdown.style.display = 'none';
+                        selectedIndex = -1;
+                    }
+                });
+
+                // Ẩn dropdown khi click ra ngoài
+                document.addEventListener('click', function(e) {
+                    if (!searchInput.contains(e.target) && !suggestionsDropdown.contains(e.target)) {
+                        suggestionsDropdown.style.display = 'none';
+                        selectedIndex = -1;
+                    }
+                });
+
+                // Cho phép tìm kiếm khi nhấn Enter (nếu không có gợi ý được chọn)
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && selectedIndex === -1) {
+                        e.preventDefault();
+                        filterOrders();
+                    }
+                });
+            }
+        });
+
+        // Hàm lấy gợi ý từ API
+        function fetchSuggestions(term) {
+            $.ajax({
+                url: '/Admin/Orders/GetSearchSuggestions',
+                type: 'GET',
+                data: { term: term },
+                dataType: 'json',
+                success: function(suggestions) {
+                    displaySuggestions(suggestions);
+                },
+                error: function() {
+                    // Ẩn dropdown nếu có lỗi
+                    document.getElementById('suggestionsDropdown').style.display = 'none';
+                }
+            });
+        }
+
+        // Hàm hiển thị gợi ý
+        function displaySuggestions(suggestions) {
+            const dropdown = document.getElementById('suggestionsDropdown');
+            
+            if (!suggestions || suggestions.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            // Tạo HTML cho dropdown
+            let html = '<div class="list-group">';
+            suggestions.forEach(function(suggestion, index) {
+                html += `<div class="list-group-item list-group-item-action suggestion-item" data-index="${index}" style="cursor: pointer;">
+                    <i class="fas fa-search me-2 text-muted"></i>${escapeHtml(suggestion)}
+                </div>`;
+            });
+            html += '</div>';
+            
+            dropdown.innerHTML = html;
+            dropdown.style.display = 'block';
+            selectedIndex = -1;
+
+            // Thêm event listener cho mỗi item
+            dropdown.querySelectorAll('.suggestion-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    selectSuggestion(item.textContent.trim());
+                });
+
+                item.addEventListener('mouseenter', function() {
+                    // Xóa highlight cũ
+                    dropdown.querySelectorAll('.suggestion-item').forEach(i => i.classList.remove('active'));
+                    // Highlight item hiện tại
+                    item.classList.add('active');
+                    selectedIndex = parseInt(item.getAttribute('data-index'));
+                });
+            });
+        }
+
+        // Hàm cập nhật item được chọn bằng phím mũi tên
+        function updateSelectedItem(items) {
+            items.forEach(function(item, index) {
+                if (index === selectedIndex) {
+                    item.classList.add('active');
+                    item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // Hàm chọn gợi ý
+        function selectSuggestion(suggestion) {
+            // Loại bỏ icon và khoảng trắng
+            const cleanSuggestion = suggestion.replace(/^\s*[^\s]+\s+/, '').trim();
+            document.getElementById('searchInput').value = cleanSuggestion;
+            document.getElementById('suggestionsDropdown').style.display = 'none';
+            selectedIndex = -1;
+            // Tự động tìm kiếm
+            filterOrders();
+        }
+
+        // Hàm escape HTML để tránh XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function confirmOrder(orderId) {
+            Swal.fire({
+                title: 'Xác nhận đơn hàng?',
+                text: 'Bạn có chắc chắn muốn xác nhận đơn hàng này?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Confirm/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: 'Xác nhận đơn hàng thành công',
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi xác nhận đơn hàng', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function cancelOrder(orderId) {
+            Swal.fire({
+                title: 'Hủy đơn hàng?',
+                text: 'Bạn có chắc chắn muốn hủy đơn hàng này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Hủy đơn',
+                cancelButtonText: 'Không'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Cancel/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: 'Hủy đơn hàng thành công',
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi hủy đơn hàng', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function setProcessing(orderId) {
+            Swal.fire({
+                title: 'Chuyển sang Đang Xử Lý?',
+                text: 'Bạn có chắc chắn muốn chuyển đơn hàng sang trạng thái Đang Xử Lý?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Processing/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật trạng thái', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function setShipped(orderId) {
+            Swal.fire({
+                title: 'Chuyển sang Đã Giao Vận?',
+                text: 'Bạn có chắc chắn muốn chuyển đơn hàng sang trạng thái Đã Giao Vận?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Shipped/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật trạng thái', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function setDelivered(orderId) {
+            Swal.fire({
+                title: 'Xác nhận Đã Giao Hàng?',
+                text: 'Bạn có chắc chắn đơn hàng đã được giao đến khách hàng?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Delivered/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật trạng thái', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function setReturned(orderId) {
+            Swal.fire({
+                title: 'Đánh dấu Hoàn Trả?',
+                text: 'Bạn có chắc chắn muốn đánh dấu đơn hàng này là đã hoàn trả?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ffc107',
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Returned/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật trạng thái', 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function setRefunded(orderId) {
+            Swal.fire({
+                title: 'Hoàn Tiền?',
+                text: 'Bạn có chắc chắn muốn đánh dấu đơn hàng này là đã hoàn tiền?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xác nhận',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/Orders/Refunded/${orderId}`,
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Thành công!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật trạng thái', 'error');
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+
+    <style>
+        /* Style cho dropdown gợi ý tìm kiếm */
+        .suggestions-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 2px;
+        }
+
+        .suggestions-dropdown .list-group {
+            margin: 0;
+        }
+
+        .suggestions-dropdown .suggestion-item {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        .suggestions-dropdown .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestions-dropdown .suggestion-item:hover,
+        .suggestions-dropdown .suggestion-item.active {
+            background-color: #f8f9fa;
+            color: #0d6efd;
+        }
+
+        .suggestions-dropdown .suggestion-item i {
+            font-size: 0.875rem;
+        }
+
+        /* Scrollbar styling cho dropdown */
+        .suggestions-dropdown::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .suggestions-dropdown::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .suggestions-dropdown::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .suggestions-dropdown::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+}

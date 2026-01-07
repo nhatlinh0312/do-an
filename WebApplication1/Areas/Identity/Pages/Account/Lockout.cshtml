@@ -1,0 +1,277 @@
+﻿@page
+@model LockoutModel
+@{
+    ViewData["Title"] = "Tài Khoản Đã Bị Khóa";
+}
+
+<style>
+    .lockout-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .lockout-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .lockout-icon {
+        font-size: 5rem;
+        color: #dc3545;
+        margin-bottom: 1.5rem;
+        animation: shake 0.5s ease-in-out, pulse 2s ease-in-out infinite 0.5s;
+    }
+
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .lockout-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .lockout-message {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .lockout-warning {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border: 2px solid #ffc107;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        text-align: left;
+    }
+
+    .lockout-warning i {
+        color: #ffc107;
+        margin-right: 0.5rem;
+    }
+
+    .lockout-contact {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border: 2px solid #2196f3;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        text-align: left;
+    }
+
+    .lockout-contact i {
+        color: #2196f3;
+        margin-right: 0.5rem;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+        background: white;
+        border-radius: 8px;
+    }
+
+    .contact-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .contact-item i {
+        font-size: 1.25rem;
+        width: 30px;
+        text-align: center;
+    }
+
+    .lockout-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .btn-lockout {
+        padding: 0.75rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary-lockout {
+        background: linear-gradient(135deg, #ce010b 0%, #ff6b6b 100%);
+        color: white;
+    }
+
+    .btn-primary-lockout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+        color: white;
+    }
+
+    .btn-secondary-lockout {
+        background: #f8f9fa;
+        color: #495057;
+        border: 2px solid #e9ecef;
+    }
+
+    .btn-secondary-lockout:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        color: #495057;
+    }
+
+    .lockout-info {
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        border: 2px solid #dc3545;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 2rem;
+        color: #721c24;
+    }
+
+    .lockout-info i {
+        margin-right: 0.5rem;
+        color: #dc3545;
+    }
+
+    @@media (max-width: 768px) {
+        .lockout-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .lockout-title {
+            font-size: 2rem;
+        }
+
+        .lockout-icon {
+            font-size: 4rem;
+        }
+
+        .lockout-actions {
+            flex-direction: column;
+        }
+
+        .btn-lockout {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="lockout-container">
+    <div class="lockout-card">
+        <div class="lockout-icon">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        
+        <h1 class="lockout-title">@ViewData["Title"]</h1>
+        
+        <p class="lockout-message">
+            Tài khoản của bạn đã bị khóa do nhiều lần đăng nhập không thành công. 
+            Vui lòng thử lại sau hoặc liên hệ với quản trị viên để được hỗ trợ.
+        </p>
+
+        <div class="lockout-warning">
+            <div class="d-flex align-items-start gap-2">
+                <i class="fa-solid fa-exclamation-triangle fs-5 mt-1"></i>
+                <div>
+                    <strong>Lý do khóa tài khoản:</strong>
+                    <ul class="mb-0 mt-2" style="padding-left: 1.5rem;">
+                        <li>Nhiều lần nhập sai mật khẩu</li>
+                        <li>Hoạt động đáng ngờ được phát hiện</li>
+                        <li>Vi phạm điều khoản sử dụng</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="lockout-contact">
+            <div class="d-flex align-items-start gap-2 mb-3">
+                <i class="fa-solid fa-headset fs-5 mt-1"></i>
+                <div>
+                    <strong>Liên hệ hỗ trợ:</strong>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fa-brands fa-zalo"></i>
+                <div>
+                    <strong>Zalo:</strong> 0123456789
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fa-solid fa-envelope"></i>
+                <div>
+                    <strong>Email:</strong> support@pickleballstore.vn
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="fa-solid fa-phone"></i>
+                <div>
+                    <strong>Hotline:</strong> 1900 xxxx
+                </div>
+            </div>
+        </div>
+
+        <div class="lockout-info">
+            <i class="fa-solid fa-clock"></i>
+            <strong>Thời gian khóa:</strong> Tài khoản sẽ tự động mở khóa sau 15 phút. 
+            Hoặc bạn có thể liên hệ admin để mở khóa ngay lập tức.
+        </div>
+
+        <div class="lockout-actions">
+            <a href="/" class="btn-lockout btn-primary-lockout">
+                <i class="fa-solid fa-home"></i>
+                Về Trang Chủ
+            </a>
+            <a href="javascript:history.back()" class="btn-lockout btn-secondary-lockout">
+                <i class="fa-solid fa-arrow-left"></i>
+                Quay Lại
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,294 @@
+@using WebApplication1.Areas.Admin.ViewModels
+@model UserListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Khách Hàng";
+    var currentUserId = ViewBag.CurrentUserId as string ?? string.Empty;
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Quản Lý Khách Hàng</h5>
+    </div>
+
+    <div class="px-5 py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0 fw-semibold">Danh sách khách hàng</h5>
+            <a asp-action="Create" class="btn btn-danger d-flex align-items-center gap-2">
+                <i class="fas fa-user-plus"></i>
+                <span>Thêm Khách Hàng Mới</span>
+            </a>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded-3 bg-white">
+            <table class="table table-striped align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                        <th class="text-center" style="width:60px;">STT</th>
+                    <th>Tên Người Dùng</th>
+                    <th>Email</th>
+                    <th>Số Điện Thoại</th>
+                        <th class="text-nowrap">Ngày Tạo</th>
+                        <th class="text-center">2FA</th>
+                        <th class="text-nowrap">Đổi MK gần nhất</th>
+                        <th class="text-center text-nowrap">Đăng nhập lỗi 24h</th>
+                        <th class="text-center">Trạng Thái</th>
+                        <th class="text-center">Vai Trò</th>
+                        <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Users.Any())
+                {
+                    @foreach (var user in Model.Users)
+                    {
+                            var isCurrentUser = string.Equals(user.Id, currentUserId, StringComparison.OrdinalIgnoreCase);
+                            <tr class="@(user.IsBlocked ? "table-light" : "")">
+                            <td class="text-center">@(Model.Users.IndexOf(user) + 1)</td>
+                            <td>@user.FullName</td>
+                            <td>@user.Email</td>
+                            <td>@(string.IsNullOrEmpty(user.PhoneNumber) ? "không" : user.PhoneNumber)</td>
+                            <td>@user.CreatedAtFormatted</td>
+                                <td class="text-center">
+                                    @if (user.TwoFactorEnabled)
+                                    {
+                                        <span class="badge text-bg-success">Đã bật (@user.TwoFactorMethod)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">Chưa bật</span>
+                                    }
+                                </td>
+                                <td>@user.LastPasswordChangedDisplay</td>
+                                <td class="text-center">
+                                    @if (user.FailedLoginCountLast24h > 5)
+                                    {
+                                        <span class="badge text-bg-danger">@user.FailedLoginCountLast24h lần</span>
+                                    }
+                                    else if (user.FailedLoginCountLast24h > 0)
+                                    {
+                                        <span class="badge text-bg-warning">@user.FailedLoginCountLast24h lần</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-success">0</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-flex justify-content-center">
+                                        <input class="form-check-input" type="checkbox"
+                                               @(user.IsBlocked ? "" : "checked")
+                                               @(isCurrentUser ? "disabled" : "")
+                                               title="@(isCurrentUser ? "Không thể khóa tài khoản đang đăng nhập" : (user.IsBlocked ? "Mở khóa tài khoản" : "Khóa tài khoản"))"
+                                        onchange="toggleLockout('@user.Id', this.checked)">
+                                </div>
+                            </td>
+                                <td class="text-center">
+                                <span class="badge @user.RoleBadgeClass">
+                                    @user.RoleDisplay
+                                </span>
+                            </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button class="btn btn-outline-danger"
+                                                onclick="deleteUser('@user.Id')"
+                                                @(isCurrentUser ? "disabled" : "")
+                                                title="@(isCurrentUser ? "Không thể xóa tài khoản đang đăng nhập" : "Xóa người dùng")">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                        <a asp-action="Edit" asp-route-id="@user.Id"
+                                           class="btn btn-outline-primary"
+                                           title="Chỉnh sửa thông tin">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                    </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                            <td colspan="11" class="text-center py-4">
+                            Chưa có khách hàng nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="w-100 d-flex align-items-center justify-content-center mt-3">
+                @Html.Pagination("Index", "Users", Model.CurrentPage, Model.TotalPages)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleLockout(userId, isActive) {
+            // isActive = true nghĩa là checkbox đang bật (tài khoản hoạt động)
+            // isLocked = !isActive (nếu active thì không khóa, ngược lại)
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : '';
+            
+            if (!token) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi bảo mật',
+                    text: 'Không tìm thấy token xác thực. Vui lòng làm mới trang và thử lại.'
+                });
+                return;
+            }
+
+            // Tạo FormData để gửi anti-forgery token đúng cách
+            const formData = new FormData();
+            formData.append('__RequestVerificationToken', token);
+
+            fetch(`/Admin/Users/ToggleLockout/${userId}?isLocked=${!isActive}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token // Gửi cả trong header
+                },
+                body: formData, // Gửi token trong form data
+                credentials: 'same-origin'
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(data => {
+                            throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                        }).catch(() => {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data.success) {
+                        Swal.fire('Lỗi!', data.message || 'Có lỗi xảy ra khi cập nhật.', 'error');
+                        location.reload();
+                    }
+                    // Thành công thì không làm gì cả, toggle tự động rồi
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', error.message || 'Có lỗi xảy ra khi cập nhật. Vui lòng thử lại.', 'error');
+                    location.reload();
+                });
+        }
+
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Xóa người dùng?',
+                text: 'Bạn có chắc chắn muốn xóa người dùng này? Hành động này không thể hoàn tác.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Lấy AntiForgeryToken từ form hoặc meta tag
+                    let token = '';
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    if (tokenInput) {
+                        token = tokenInput.value;
+                    } else {
+                        const metaToken = document.querySelector('meta[name="__RequestVerificationToken"]');
+                        if (metaToken) {
+                            token = metaToken.getAttribute('content');
+                        }
+                    }
+
+                    // Tạo form data để gửi AntiForgeryToken
+                    const formData = new FormData();
+                    formData.append('__RequestVerificationToken', token);
+
+                    fetch(`/Admin/Users/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token,
+                            'X-Requested-With': 'XMLHttpRequest' // Đánh dấu đây là AJAX request
+                        },
+                        body: formData,
+                        credentials: 'same-origin'
+                    })
+                        .then(response => {
+                            // Kiểm tra nếu response là redirect (status 302, 401, 403) hoặc HTML
+                            if (response.status === 302 || response.status === 401 || response.status === 403) {
+                                throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+                            }
+                            
+                            // Kiểm tra content type để xử lý JSON hoặc text
+                            const contentType = response.headers.get('content-type') || '';
+                            if (contentType.includes('application/json')) {
+                                return response.json().then(data => ({ status: response.status, data }));
+                            } else {
+                                // Nếu không phải JSON, có thể là HTML (redirect đến login)
+                                return response.text().then(text => {
+                                    // Kiểm tra nếu text là HTML (có chứa <html> hoặc <!DOCTYPE)
+                                    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html') || text.includes('Đăng Nhập')) {
+                                        throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+                                    }
+                                    return { status: response.status, text };
+                                });
+                            }
+                        })
+                        .then(result => {
+                            if (result.status === 200 && result.data && result.data.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: result.data.message || 'Người dùng đã được xóa thành công.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                const errorMessage = result.data?.message || 'Không thể xóa người dùng. Vui lòng thử lại.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: errorMessage
+                                });
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            let errorMessage = 'Đã có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại sau.';
+                            
+                            // Kiểm tra nếu là lỗi session hết hạn
+                            if (error.message && (error.message.includes('hết hạn') || error.message.includes('đăng nhập'))) {
+                                errorMessage = error.message;
+                                // Redirect đến trang login sau 2 giây
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Phiên đăng nhập hết hạn',
+                                    text: errorMessage,
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.href = '/Identity/Account/Login?ReturnUrl=' + encodeURIComponent(window.location.pathname);
+                                });
+                                return;
+                            }
+                            
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: errorMessage
+                            });
+                        });
+                }
+            });
+        }
+    </script>
+}

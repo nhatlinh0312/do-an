@@ -1,0 +1,102 @@
+﻿@inject SignInManager<User> SignInManager
+@{
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+
+<style>
+    .manage-nav {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .manage-nav-item {
+        margin-bottom: 0.75rem;
+    }
+
+    .manage-nav-link {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        color: #495057;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        font-size: 1rem;
+        border: 2px solid transparent;
+        background: #f8f9fa;
+    }
+
+    .manage-nav-link:hover {
+        background: linear-gradient(135deg, #ce010b 0%, #ff6b6b 100%);
+        color: white;
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(206, 1, 11, 0.2);
+        border-color: transparent;
+    }
+
+    .manage-nav-link.active {
+        background: linear-gradient(135deg, #ce010b 0%, #ff6b6b 100%);
+        color: white;
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+        border-color: transparent;
+        font-weight: 600;
+    }
+
+    .manage-nav-link i {
+        width: 24px;
+        text-align: center;
+        margin-right: 0.75rem;
+        font-size: 1.1rem;
+    }
+
+    .manage-nav-link:hover i,
+    .manage-nav-link.active i {
+        transform: scale(1.1);
+        transition: transform 0.3s ease;
+    }
+
+    .manage-nav-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .manage-nav-title i {
+        color: #ce010b;
+    }
+</style>
+
+<div class="manage-nav-container">
+    <h3 class="manage-nav-title">
+        <i class="fa-solid fa-bars"></i>
+        Menu
+    </h3>
+    <ul class="manage-nav">
+        <li class="manage-nav-item">
+            <a class="manage-nav-link @ManageNavPages.IndexNavClass(ViewContext)" id="profile" asp-page="./Index">
+                <i class="fa-solid fa-user"></i>
+                <span>Thông tin</span>
+            </a>
+        </li>
+        <li class="manage-nav-item">
+            <a class="manage-nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext)" id="change-password" asp-page="./ChangePassword">
+                <i class="fa-solid fa-key"></i>
+                <span>Đổi mật khẩu</span>
+            </a>
+        </li>
+        <li class="manage-nav-item">
+            <a class="manage-nav-link @ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext)" id="two-factor" asp-page="./TwoFactorAuthentication">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Xác minh 2 lớp</span>
+            </a>
+        </li>
+    </ul>
+</div>

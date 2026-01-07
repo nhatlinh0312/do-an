@@ -1,0 +1,17 @@
+@model IEnumerable<WebApplication1.Models.Entities.Category>
+
+<div class="">
+    <a asp-area="Customer" asp-controller="Products" asp-action="Index"
+       class="nav-link w-100 fs-6 fw-medium custom-pd mb-3 @(string.IsNullOrEmpty(ViewBag.CurrentCategorySlug) ? "active text-danger" : "")">
+        Tất Cả Sản Phẩm
+    </a>
+
+    @foreach (var category in Model)
+    {
+        <a asp-area="Customer" asp-controller="Products" asp-action="Index"
+           asp-route-categorySlug="@category.Slug"
+           class="nav-link w-100 fs-6 fw-medium custom-pd mb-3 @(ViewBag.CurrentCategorySlug == category.Slug ? "active text-danger" : "")">
+            @category.Name
+        </a>
+    }
+</div>

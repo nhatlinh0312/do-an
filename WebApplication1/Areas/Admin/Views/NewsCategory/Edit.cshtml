@@ -1,0 +1,157 @@
+@model WebApplication1.Areas.Admin.ViewModels.NewsCategoryViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Danh Mục";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-semibold">Chỉnh Sửa Danh Mục</h5>
+            <p class="mb-0 text-muted">Cập nhật thông tin danh mục</p>
+        </div>
+        <a asp-area="Admin" asp-controller="NewsCategory" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="px-5 py-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <form id="editCategoryForm" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label fw-semibold"></label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Slug" class="form-label fw-semibold"></label>
+                                <input asp-for="Slug" class="form-control" />
+                                <span asp-validation-for="Slug" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label fw-semibold"></label>
+                                <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="mb-3">
+                                <label asp-for="DisplayOrder" class="form-label fw-semibold"></label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control" />
+                                <small class="text-muted">Số nhỏ hơn sẽ hiển thị trước.</small>
+                            </div>
+                            <div class="form-check form-switch mb-4">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label">Kích hoạt</label>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Cập nhật
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <hr class="my-4" />
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 bg-light">
+                                    <p class="text-muted mb-1">Tạo bởi</p>
+                                    <p class="mb-0 fw-semibold">@(!string.IsNullOrEmpty(Model.CreatedByName) ? Model.CreatedByName : "-")</p>
+                                    <small class="text-muted">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 bg-light">
+                                    <p class="text-muted mb-1">Cập nhật bởi</p>
+                                    <p class="mb-0 fw-semibold">@(!string.IsNullOrEmpty(Model.UpdatedByName) ? Model.UpdatedByName : "-")</p>
+                                    <small class="text-muted">
+                                        @(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa cập nhật")
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded-4 p-3 bg-light">
+                                    <p class="text-muted mb-1">Xóa bởi</p>
+                                    <p class="mb-0 fw-semibold text-danger">@(!string.IsNullOrEmpty(Model.DeletedByName) ? Model.DeletedByName : "-")</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/admin-slug.js"></script>
+    <script>
+        $(document).ready(function () {
+            AdminSlug.initSlugAutoSync({
+                source: '#Name',
+                target: '#Slug',
+                form: '#editCategoryForm'
+            });
+
+            // Xử lý form submit
+            $('#editCategoryForm').on('submit', function (e) {
+                e.preventDefault();
+
+                const formData = new FormData(this);
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "NewsCategory", new { area = "Admin", id = Model.Id })',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                window.location.href = response.redirectUrl;
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message || 'Không thể cập nhật danh mục'
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        let errorMessage = 'Đã xảy ra lỗi khi cập nhật danh mục';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: errorMessage
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}
+

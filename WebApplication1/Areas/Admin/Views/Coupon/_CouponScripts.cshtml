@@ -1,0 +1,78 @@
+<partial name="_ValidationScriptsPartial" />
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const discountTypeInputs = document.querySelectorAll('.discount-type');
+        const percentageOnlyGroup = document.querySelector('.percentage-only');
+        const discountUnitText = document.getElementById('discountUnitText');
+        const maxDiscountInput = document.getElementById('MaximumDiscountAmount');
+        const generateBtn = document.getElementById('btnGenerateCode');
+        const codeInput = document.getElementById('Code');
+
+        function updateDiscountUI() {
+            if (!discountUnitText || !discountTypeInputs.length) return;
+            const selected = document.querySelector('.discount-type:checked');
+            if (!selected) return;
+
+            if (selected.value === 'Percentage') {
+                discountUnitText.textContent = '%';
+                percentageOnlyGroup?.classList.remove('d-none');
+            } else {
+                discountUnitText.textContent = 'VNĐ';
+                if (percentageOnlyGroup) {
+                    percentageOnlyGroup.classList.add('d-none');
+                    if (maxDiscountInput) {
+                        maxDiscountInput.value = '';
+                    }
+                }
+            }
+        }
+
+        discountTypeInputs.forEach(input => {
+            input.addEventListener('change', updateDiscountUI);
+        });
+        updateDiscountUI();
+
+        if (codeInput) {
+            const sanitizeCode = (value) => {
+                if (!value) return '';
+                return value
+                    .toUpperCase()
+                    .replace(/\s+/g, '')
+                    .replace(/[^A-Z0-9-]/g, '');
+            };
+
+            codeInput.addEventListener('input', function () {
+                const sanitized = sanitizeCode(this.value);
+                if (sanitized !== this.value) {
+                    this.value = sanitized;
+                }
+            });
+
+            codeInput.addEventListener('blur', function () {
+                this.value = sanitizeCode(this.value);
+            });
+        }
+
+        if (generateBtn && codeInput) {
+            generateBtn.addEventListener('click', function () {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                fetch('@Url.Action("GenerateCode", "Coupon", new { area = "Admin" })', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `__RequestVerificationToken=${encodeURIComponent(token ?? '')}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.code) {
+                        codeInput.value = data.code;
+                        codeInput.focus();
+                    }
+                })
+                .catch(error => console.error('Generate code error', error));
+            });
+        }
+    });
+</script>
+

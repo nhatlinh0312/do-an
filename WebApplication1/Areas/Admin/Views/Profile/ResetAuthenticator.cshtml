@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Đặt lại khóa xác thực";
+    ViewData["ActivePage"] = WebApplication1.Helpers.ManageNavPages.TwoFactorAuthentication;
+}
+
+<div class="content p-0">
+    <div class="container mt-4 mb-4">
+        <h1>Cài đặt tài khoản</h1>
+        <div>
+            <h2>Thay đổi cài đặt tài khoản của bạn</h2>
+            <hr />
+            <div class="row">
+                <div class="col-md-3">
+                    <partial name="_ManageNav" />
+                </div>
+                <div class="col-md-9">
+                    <h3>@ViewData["Title"]</h3>
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="alert alert-warning" role="alert">
+                                <p>
+                                    <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                                    <strong>Nếu bạn đặt lại khóa xác thực, ứng dụng xác thực (authenticator) của bạn sẽ không hoạt động đến khi bạn cài lại.</strong>
+                                </p>
+                                <p>
+                                    Hành động này sẽ vô hiệu hóa 2FA cho đến khi bạn xác minh lại ứng dụng xác thực của mình.
+                                    Nếu bạn không hoàn tất cấu hình ứng dụng xác thực, bạn có thể mất quyền truy cập vào tài khoản của mình.
+                                </p>
+                            </div>
+
+                            <form id="reset-authenticator-form" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-rotate me-2"></i>Đặt lại khóa xác thực
+                                </button>
+                                <a asp-area="Admin" asp-controller="Profile" asp-action="TwoFactorAuthentication" class="btn btn-secondary">
+                                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#reset-authenticator-form').on('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Đặt lại khóa xác thực?',
+                    text: 'Bạn có chắc chắn muốn đặt lại khóa xác thực? Ứng dụng xác thực hiện tại sẽ không hoạt động.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Đặt lại',
+                    cancelButtonText: 'Hủy',
+                    confirmButtonColor: '#d33'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var token = $('input[name="__RequestVerificationToken"]').val();
+                        
+                        $.ajax({
+                            url: '@Url.Action("ResetAuthenticatorPost", "Profile", new { area = "Admin" })',
+                            type: 'POST',
+                            data: {
+                                __RequestVerificationToken: token
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Thành công!',
+                                        text: response.message,
+                                        timer: 2000,
+                                        showConfirmButton: false
+                                    }).then(() => {
+                                        if (response.redirectUrl) {
+                                            window.location.href = response.redirectUrl;
+                                        } else {
+                                            window.location.href = '@Url.Action("TwoFactorAuthentication", "Profile", new { area = "Admin" })';
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Lỗi!',
+                                        text: response.message
+                                    });
+                                }
+                            },
+                            error: function () {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: 'Đã xảy ra lỗi khi đặt lại khóa xác thực. Vui lòng thử lại sau.'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}
+

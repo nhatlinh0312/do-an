@@ -1,0 +1,168 @@
+@model WebApplication1.Areas.Admin.ViewModels.CouponViewModel
+@{
+    ViewData["Title"] = $"Chi Tiết Mã {Model.Code}";
+    var totalDiscount = ViewBag.TotalDiscountAmount as decimal? ?? 0;
+    var usages = ViewBag.Usages as IEnumerable<WebApplication1.Models.Entities.CouponUsage> ?? Enumerable.Empty<WebApplication1.Models.Entities.CouponUsage>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Chi Tiết Mã Giảm Giá</h3>
+            <p class="text-muted mb-0">Theo dõi hiệu quả và lịch sử sử dụng mã @Model.Code</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="fa-solid fa-pen me-1"></i>Chỉnh sửa
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h4 class="fw-bold mb-0">@Model.Name</h4>
+                            <p class="text-muted mb-0 text-uppercase">@Model.Code</p>
+                        </div>
+                        <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                            @(Model.IsActive ? "Đang kích hoạt" : "Đang tắt")
+                        </span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Description))
+                    {
+                        <p class="mb-4">@Model.Description</p>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <p class="text-muted mb-1">Loại giảm</p>
+                                <p class="fw-bold mb-0">
+                                    @(Model.DiscountType == "Percentage" ? $"{Model.DiscountValue:N0}%" : $"{Model.DiscountValue:N0}đ")
+                                </p>
+                                @if (Model.DiscountType == "Percentage" && Model.MaximumDiscountAmount.HasValue)
+                                {
+                                    <small class="text-muted">Tối đa @Model.MaximumDiscountAmount.Value.ToString("N0")đ</small>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <p class="text-muted mb-1">Đơn hàng tối thiểu</p>
+                                <p class="fw-bold mb-0">@Model.MinimumOrderAmount?.ToString("N0") ?? "Không yêu cầu"</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <p class="text-muted mb-1">Thời gian áp dụng</p>
+                                <p class="mb-0 fw-semibold">@Model.StartDate:dd/MM/yyyy HH:mm</p>
+                                <p class="mb-0 fw-semibold">@Model.EndDate:dd/MM/yyyy HH:mm</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <p class="text-muted mb-1">Lượt sử dụng</p>
+                                <p class="fw-bold mb-0">@Model.UsedCount / @(Model.UsageLimit?.ToString() ?? "∞")</p>
+                                <small class="text-muted">Mỗi người: @(Model.UsageLimitPerUser?.ToString() ?? "Không giới hạn")</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <p class="text-muted mb-1">Hiển thị</p>
+                                <p class="fw-bold mb-0">@(Model.IsPublic ? "Public" : "Private")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Tổng tiền đã giảm</p>
+                    <h3 class="fw-bold text-success">@totalDiscount.ToString("N0")đ</h3>
+                </div>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Ngày tạo</p>
+                    <p class="fw-semibold">@Model.CreatedAt:dd/MM/yyyy HH:mm</p>
+                    <p class="text-muted mb-1">Cập nhật gần nhất</p>
+                    <p class="fw-semibold">@Model.UpdatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật"</p>
+                </div>
+            </div>
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body">
+                        <p class="text-muted mb-2">Thông tin Audit</p>
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Tạo bởi</small>
+                            <span class="fw-semibold">@(!string.IsNullOrEmpty(Model.CreatedByName) ? Model.CreatedByName : "-")</span>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Cập nhật bởi</small>
+                            <span class="fw-semibold">@(!string.IsNullOrEmpty(Model.UpdatedByName) ? Model.UpdatedByName : "-")</span>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Xóa bởi</small>
+                            <span class="fw-semibold text-danger">@(!string.IsNullOrEmpty(Model.DeletedByName) ? Model.DeletedByName : "-")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Lịch Sử Sử Dụng Gần Đây</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Đơn hàng</th>
+                            <th>Người dùng</th>
+                            <th>Giảm</th>
+                            <th>Tổng trước giảm</th>
+                            <th>Tổng sau giảm</th>
+                            <th>Thời gian</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!usages.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Chưa có lượt sử dụng nào.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var usage in usages)
+                            {
+                                <tr>
+                                    <td>#@usage.OrderId</td>
+                                    <td>@(usage.UserId ?? "Guest")</td>
+                                    <td class="text-danger fw-semibold">@usage.DiscountAmount.ToString("N0")đ</td>
+                                    <td>@usage.OrderTotalBeforeDiscount.ToString("N0")đ</td>
+                                    <td>@usage.OrderTotalAfterDiscount.ToString("N0")đ</td>
+                                    <td>@usage.UsedAt:dd/MM/yyyy HH:mm</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

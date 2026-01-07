@@ -1,0 +1,171 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<style>
+    .manage-container {
+        min-height: 80vh;
+        padding: 2rem 0;
+    }
+
+    .manage-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .manage-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .manage-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .manage-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .manage-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: var(--primary-color);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(206, 1, 11, 0.1);
+        outline: none;
+    }
+
+    .form-control-custom:disabled {
+        background-color: #f8f9fa;
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .btn-manage {
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-manage:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+    }
+
+    .info-badge {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border: 2px solid #2196f3;
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #1976d2;
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<main class="body">
+    <div class="manage-container">
+        <div class="manage-card">
+            <div class="manage-header">
+                <div class="manage-icon">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                </div>
+                <h1 class="manage-title">Thông Tin Cá Nhân</h1>
+                <p class="manage-subtitle">Quản lý thông tin tài khoản của bạn</p>
+            </div>
+
+            <partial name="_StatusMessage" for="StatusMessage" />
+
+            <form id="profile-form" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Username" class="form-label-custom">
+                        <i class="fa-solid fa-at" aria-hidden="true"></i>
+                        Tên đăng nhập
+                    </label>
+                    <div class="info-badge">
+                        <i class="fa-solid fa-info-circle" aria-hidden="true"></i>
+                        Tên đăng nhập không thể thay đổi
+                    </div>
+                    <input asp-for="Username" class="form-control form-control-custom" placeholder="Tên đăng nhập" disabled />
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.PhoneNumber" class="form-label-custom">
+                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                        Số điện thoại
+                    </label>
+                    <input asp-for="Input.PhoneNumber" class="form-control form-control-custom" placeholder="Nhập số điện thoại" />
+                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+            </div>
+
+                <div class="form-group-custom">
+                    <button id="update-profile-button" type="submit" class="btn btn-manage">
+                        <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Lưu Thông Tin
+                    </button>
+                </div>
+        </form>
+    </div>
+</div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

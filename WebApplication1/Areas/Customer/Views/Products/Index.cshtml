@@ -1,0 +1,1442 @@
+@model WebApplication1.Areas.Customer.ViewModels.ProductListViewModel
+
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    :root {
+        --products-primary: #dc3545;
+        --products-primary-dark: #c82333;
+        --products-primary-darker: #bd2130;
+        --products-accent: #ffc107;
+        --products-muted: #6c757d;
+        --products-surface: #f8f9fa;
+        --products-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 50%, #bd2130 100%);
+        --products-gradient-light: linear-gradient(135deg, rgba(220, 53, 69, 0.05) 0%, transparent 100%);
+        --transition-base: all 0.3s ease;
+        --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 15px 45px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.18);
+        --shadow-primary: 0 15px 40px rgba(220, 53, 69, 0.3);
+    }
+
+    .body {
+        padding-top: 1rem;
+        padding-bottom: 4rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f3f4f7 40%, #ffffff 100%);
+        min-height: 100vh;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding: 0.75rem 0;
+        margin-bottom: 1.5rem;
+    }
+
+    .breadcrumb-item {
+        font-size: 0.95rem;
+    }
+
+    .breadcrumb-item a {
+        transition: var(--transition-base);
+        color: var(--products-muted);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .breadcrumb-item a:hover {
+        color: var(--products-primary) !important;
+        transform: translateX(3px);
+    }
+
+    .breadcrumb-item.active {
+        color: var(--products-primary);
+        font-weight: 600;
+    }
+
+    .products-header {
+        background: var(--products-gradient);
+        color: white;
+        padding: 2.5rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 2.5rem;
+        box-shadow: var(--shadow-primary);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .products-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .products-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .products-header > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .products-header h1 {
+        color: white;
+        margin-bottom: 0.75rem;
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .products-header p {
+        color: rgba(255, 255, 255, 0.95);
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 500;
+    }
+
+    .products-header .badge {
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 0.6rem 1.25rem;
+        border-radius: 25px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: var(--transition-base);
+        animation: fadeInUp 0.6s ease-out 0.3s backwards;
+    }
+
+    .products-header .badge:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .filter-section {
+        background: linear-gradient(135deg, #ffffff 0%, var(--products-surface) 50%, #ffffff 100%);
+        padding: 2rem;
+        border-radius: 20px;
+        border: 2px solid #e9ecef;
+        margin-bottom: 2.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition-smooth);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filter-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--products-primary) 0%, var(--products-primary-dark) 100%);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.5s ease;
+    }
+
+    .filter-section:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--products-primary);
+        transform: translateY(-2px);
+    }
+
+    .filter-section:hover::before {
+        transform: scaleX(1);
+    }
+
+    .filter-section .form-select {
+        border-radius: 12px;
+        border: 2px solid #dee2e6;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 600;
+        padding: 0.875rem 1.25rem;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dc3545' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-size: 16px 12px;
+    }
+
+    .filter-section .form-select:focus {
+        border-color: var(--products-primary);
+        box-shadow: 0 0 0 5px rgba(220, 53, 69, 0.15);
+        transform: translateY(-3px);
+        background-color: #fff;
+    }
+
+    .filter-section .form-select:hover {
+        border-color: var(--products-primary);
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.1);
+    }
+
+    .price-filter-form {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .price-input-group {
+        min-width: 180px;
+    }
+
+    .price-input-group label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.35rem;
+    }
+
+    .price-input-group .input-group-text {
+        background: #fff;
+        border-right: 0;
+        font-weight: 700;
+        color: var(--products-primary);
+    }
+
+    .price-input-group input {
+        border-left: 0;
+        border-radius: 0 12px 12px 0;
+    }
+
+    .price-filter-reset {
+        border-radius: 12px;
+    }
+
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--products-primary);
+        border-color: var(--products-primary);
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.2);
+    }
+
+    .form-check-input:focus {
+        box-shadow: 0 0 0 5px rgba(220, 53, 69, 0.25);
+        border-color: var(--products-primary);
+    }
+
+    .form-check-input:hover:not(:checked) {
+        border-color: var(--products-primary);
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        user-select: none;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        color: #495057;
+    }
+
+    .form-check-input:checked ~ .form-check-label {
+        color: var(--products-primary);
+        transform: translateX(3px);
+        font-weight: 700;
+    }
+
+    .custom-card-hover {
+        border: 1px solid #e9ecef;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        background: white;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .custom-card-hover::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--products-gradient-light);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .custom-card-hover:hover::before {
+        opacity: 1;
+    }
+
+    .custom-card-hover:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(220, 53, 69, 0.15);
+        border-color: var(--products-primary);
+        border-width: 2px;
+    }
+
+    .custom-card-hover .position-relative {
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+    }
+
+    .custom-card-hover img {
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 15px;
+    }
+
+    .custom-card-hover:hover img {
+        transform: scale(1.15);
+    }
+
+    .custom-card-hover .card-body {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.25rem !important;
+        z-index: 2;
+    }
+
+    .custom-card-hover .nav-link {
+        color: #212529;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        min-height: 48px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+    }
+
+    .custom-card-hover .nav-link:hover {
+        color: var(--products-primary);
+        transform: translateX(3px);
+    }
+
+    .product-card-badge {
+        top: 15px;
+        right: 15px;
+        font-size: 0.95rem;
+        padding: 0.6rem 0.9rem;
+        border-radius: 25px;
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
+        z-index: 10;
+        font-weight: 800;
+        animation: pulse 2s ease-in-out infinite;
+        backdrop-filter: blur(10px);
+        transition: var(--transition-base);
+    }
+
+    .custom-card-hover:hover .product-card-badge {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.6);
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.08);
+        }
+    }
+
+    .product-price {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-price .current-price {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--products-primary);
+        background: linear-gradient(135deg, var(--products-primary) 0%, var(--products-primary-dark) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transition: var(--transition-base);
+    }
+
+    .custom-card-hover:hover .product-price .current-price {
+        transform: scale(1.05);
+    }
+
+    .product-price .old-price {
+        font-size: 0.95rem;
+        color: #adb5bd;
+        text-decoration: line-through;
+        font-weight: 500;
+    }
+
+    .product-actions {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.75rem;
+        padding: 0;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .product-actions .btn {
+        flex: 1;
+        border-radius: 12px;
+        font-weight: 700;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 0.625rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .product-actions .btn-danger {
+        background: var(--products-gradient);
+        border: none;
+    }
+
+    .product-actions .btn-danger:hover {
+        background: linear-gradient(135deg, var(--products-primary-dark) 0%, var(--products-primary-darker) 100%);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    .product-actions .btn-outline-danger {
+        border: 2px solid var(--products-primary);
+        color: var(--products-primary);
+    }
+
+    .product-actions .btn-outline-danger:hover {
+        background: var(--products-gradient);
+        color: white;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        border-color: var(--products-primary);
+    }
+
+    .empty-products {
+        padding: 6rem 3rem;
+        background: linear-gradient(135deg, var(--products-surface) 0%, #ffffff 50%, var(--products-surface) 100%);
+        border-radius: 25px;
+        border: 3px dashed #dee2e6;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.8s ease-out 0.4s backwards;
+    }
+
+    .empty-products::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(220, 53, 69, 0.05) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .empty-products-icon {
+        font-size: 7rem;
+        color: var(--products-primary);
+        opacity: 0.2;
+        animation: float 3s ease-in-out infinite;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-25px) rotate(5deg);
+        }
+    }
+
+    .empty-products h4 {
+        color: #212529;
+        font-weight: 800;
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .empty-products p {
+        color: var(--products-muted);
+        font-size: 1.15rem;
+        margin-bottom: 2.5rem;
+        line-height: 1.7;
+        position: relative;
+        z-index: 1;
+    }
+
+    .empty-products .btn {
+        border-radius: 50px;
+        padding: 0.75rem 2rem;
+        font-weight: 700;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .empty-products .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+    }
+
+    .pagination {
+        margin-top: 4rem;
+    }
+
+    .pagination .page-link {
+        color: var(--products-primary);
+        border: 2px solid #e9ecef;
+        padding: 0.875rem 1.25rem;
+        margin: 0 0.35rem;
+        border-radius: 12px;
+        transition: var(--transition-smooth);
+        font-weight: 700;
+        font-size: 0.95rem;
+        min-width: 45px;
+        text-align: center;
+    }
+
+    .pagination .page-link:hover:not(.disabled) {
+        background: var(--products-gradient);
+        color: white;
+        border-color: var(--products-primary);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.35);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: var(--products-gradient);
+        border-color: var(--products-primary);
+        color: white;
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        transform: scale(1.1);
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        cursor: not-allowed;
+        background: #f8f9fa;
+        border-color: #e9ecef;
+        opacity: 0.6;
+    }
+
+    .pagination .page-item.disabled .page-link:hover {
+        transform: none;
+        box-shadow: none;
+        background: #f8f9fa;
+        color: #adb5bd;
+    }
+
+    .pagination-info {
+        background: linear-gradient(135deg, var(--products-surface) 0%, #ffffff 100%);
+        padding: 1.25rem 1.75rem;
+        border-radius: 15px;
+        margin-top: 1.5rem;
+        display: inline-block;
+        border: 2px solid #e9ecef;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition-base);
+    }
+
+    .pagination-info:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+        border-color: var(--products-primary);
+    }
+
+    .pagination-info i {
+        color: var(--products-primary);
+        font-size: 1.1rem;
+    }
+
+    .pagination-info strong {
+        color: var(--products-primary);
+        font-weight: 800;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .custom-card-hover {
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+
+    .custom-card-hover:nth-child(1) { animation-delay: 0.05s; }
+    .custom-card-hover:nth-child(2) { animation-delay: 0.1s; }
+    .custom-card-hover:nth-child(3) { animation-delay: 0.15s; }
+    .custom-card-hover:nth-child(4) { animation-delay: 0.2s; }
+    .custom-card-hover:nth-child(5) { animation-delay: 0.25s; }
+    .custom-card-hover:nth-child(6) { animation-delay: 0.3s; }
+    .custom-card-hover:nth-child(7) { animation-delay: 0.35s; }
+    .custom-card-hover:nth-child(8) { animation-delay: 0.4s; }
+
+    .products-header {
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .filter-section {
+        animation: fadeInUp 0.8s ease-out 0.2s backwards;
+    }
+
+    @@media (max-width: 1200px) {
+        .products-header h1 {
+            font-size: 2rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-header {
+            padding: 2rem 1.5rem;
+            border-radius: 15px;
+        }
+
+        .products-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .products-header p {
+            font-size: 0.95rem;
+        }
+
+        .filter-section {
+            padding: 1.5rem;
+            border-radius: 15px;
+        }
+
+        .filter-section .form-select {
+            width: 100% !important;
+        }
+
+        .custom-card-hover {
+            border-radius: 15px;
+        }
+
+        .custom-card-hover img {
+            height: 200px !important;
+        }
+
+        .product-actions {
+            flex-direction: row;
+            gap: 0.5rem;
+        }
+
+        .product-actions .btn {
+            flex: 1;
+        }
+
+        .empty-products {
+            padding: 4rem 2rem;
+            border-radius: 20px;
+        }
+
+        .empty-products-icon {
+            font-size: 5rem;
+        }
+
+        .empty-products h4 {
+            font-size: 1.5rem;
+        }
+
+        .empty-products p {
+            font-size: 1rem;
+        }
+
+        .pagination .page-link {
+            padding: 0.625rem 0.875rem;
+            margin: 0 0.2rem;
+            font-size: 0.875rem;
+            min-width: 40px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .products-header {
+            padding: 1.5rem 1rem;
+        }
+
+        .products-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .filter-section {
+            padding: 1.25rem;
+        }
+
+        .custom-card-hover img {
+            height: 180px !important;
+        }
+
+        .product-price .current-price {
+            font-size: 1.15rem;
+        }
+
+        .empty-products {
+            padding: 3rem 1.5rem;
+        }
+
+        .empty-products-icon {
+            font-size: 4rem;
+        }
+
+        .empty-products .btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .pagination .page-link {
+            padding: 0.5rem 0.75rem;
+            margin: 0 0.15rem;
+            font-size: 0.8rem;
+            min-width: 35px;
+        }
+
+        .pagination-info {
+            padding: 1rem 1.25rem;
+            font-size: 0.875rem;
+        }
+    }
+</style>
+
+<main class="body">
+    <div class="container mt-5 mb-5">
+        
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="@Url.Action("Index", "Home", new { area = "Customer" })" class="text-decoration-none text-dark d-flex align-items-center gap-1" aria-label="Về trang chủ">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Trang Chủ</span>
+                    </a>
+                </li>
+                <li class="breadcrumb-item active text-danger fw-bold d-flex align-items-center gap-1" aria-current="page">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                    <span>@Model.CategoryName</span>
+                </li>
+            </ol>
+        </nav>
+
+        <div class="row p-0">
+            <div class="col-xl-2 col-md-6 col-sm-12 mb-4">
+                @await Component.InvokeAsync("CategorySidebar", new { currentCategorySlug = Model.CurrentCategorySlug })
+            </div>
+
+            @{
+                string? priceFilterSummary = null;
+                if (Model.MinPriceFilter.HasValue && Model.MaxPriceFilter.HasValue)
+                {
+                    priceFilterSummary = $"Từ {Model.MinPriceFilter.Value.ToString("N0")}đ - {Model.MaxPriceFilter.Value.ToString("N0")}đ";
+                }
+                else if (Model.MinPriceFilter.HasValue)
+                {
+                    priceFilterSummary = $"Từ {Model.MinPriceFilter.Value.ToString("N0")}đ";
+                }
+                else if (Model.MaxPriceFilter.HasValue)
+                {
+                    priceFilterSummary = $"Đến {Model.MaxPriceFilter.Value.ToString("N0")}đ";
+                }
+            }
+
+            <div class="col-xl-10 col-sm-12">
+                
+                <div class="products-header">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div>
+                            <h1 class="fs-3 fw-bold mb-2 d-flex align-items-center gap-2">
+                                <img src="~/img/icon/icon-bag.svg" alt="Box" style="width: 24px; height: 24px;" />
+                                <span>@Model.CategoryName</span>
+                            </h1>
+                            @if (Model.TotalItems > 0)
+                            {
+                                <p class="mb-0 d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                    </svg>
+                                    <span>Tìm thấy <strong>@Model.TotalItems</strong> sản phẩm</span>
+                                </p>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <path d="m21 21-4.35-4.35"></path>
+                                    </svg>
+                                    <span>Tìm kiếm: "@Model.SearchKeyword"</span>
+                                </span>
+                                <a href="@Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = Model.IsFeaturedFilter ? true : (bool?)null, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter })" 
+                                   class="btn btn-sm btn-light d-flex align-items-center justify-content-center" aria-label="Xóa tìm kiếm" style="border-radius: 50%; width: 35px; height: 35px; padding: 0;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </a>
+                            </div>
+                        }
+                        @if (Model.HasActivePriceFilter && !string.IsNullOrEmpty(priceFilterSummary))
+                        {
+                            <span class="badge d-inline-flex align-items-center gap-2">
+                                <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 18px; height: 18px;" />
+                                <span>@priceFilterSummary</span>
+                            </span>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.BrandFilter))
+                        {
+                            <span class="badge d-inline-flex align-items-center gap-2">
+                                <img src="~/img/icon/icon-special.svg" alt="Brand" style="width: 18px; height: 18px;" />
+                                <span>Thương hiệu: @Model.BrandFilter</span>
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                @{
+                    var newestUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "newest", featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var nameAscUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "nameAsc", featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var nameDescUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "nameDesc", featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var priceDescUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "priceDesc", featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var priceAscUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = "priceAsc", featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var toggleFeaturedUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = !Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = Model.BrandFilter });
+                    var clearPriceFilterUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, brand = Model.BrandFilter });
+                    var clearBrandFilterUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter });
+                }
+
+                
+                <div class="filter-section">
+                    <div class="d-flex align-items-center gap-4 justify-content-start flex-wrap">
+                        <div class="d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <line x1="7" y1="12" x2="21" y2="12"></line>
+                                <line x1="11" y1="18" x2="21" y2="18"></line>
+                            </svg>
+                            <span class="fw-bold fs-6">Sắp Xếp Theo:</span>
+                        </div>
+                        <select name="sort" id="sort" class="form-select" style="width: 300px; max-width: 100%;" onchange="location.href = this.value;" aria-label="Sắp xếp sản phẩm">
+                            @if (Model.CurrentSort == "newest")
+                            {
+                                <option value="@newestUrl" selected>
+                                    <i class="fa-solid fa-clock"></i> Sản Phẩm Mới Nhất
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@newestUrl">Sản Phẩm Mới Nhất</option>
+                            }
+
+                            @if (Model.CurrentSort == "nameAsc")
+                            {
+                                <option value="@nameAscUrl" selected>Tên A - Z</option>
+                            }
+                            else
+                            {
+                                <option value="@nameAscUrl">Tên A - Z</option>
+                            }
+
+                            @if (Model.CurrentSort == "nameDesc")
+                            {
+                                <option value="@nameDescUrl" selected>Tên Z - A</option>
+                            }
+                            else
+                            {
+                                <option value="@nameDescUrl">Tên Z - A</option>
+                            }
+
+                            @if (Model.CurrentSort == "priceDesc")
+                            {
+                                <option value="@priceDescUrl" selected>Giá Cao - Thấp</option>
+                            }
+                            else
+                            {
+                                <option value="@priceDescUrl">Giá Cao - Thấp</option>
+                            }
+
+                            @if (Model.CurrentSort == "priceAsc")
+                            {
+                                <option value="@priceAscUrl" selected>Giá Thấp - Cao</option>
+                            }
+                            else
+                            {
+                                <option value="@priceAscUrl">Giá Thấp - Cao</option>
+                            }
+                        </select>
+
+                        <div class="form-check d-flex align-items-center">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="featuredCheck"
+                                   @(Model.IsFeaturedFilter ? "checked=\"checked\"" : "")
+                                   onchange="location.href='@toggleFeaturedUrl'"
+                                   aria-label="Lọc sản phẩm xu hướng">
+                            <label class="form-check-label ms-2 fw-medium d-flex align-items-center gap-1" for="featuredCheck">
+                                <img src="~/img/icon/icon-special.svg" alt="Fire" style="width: 18px; height: 18px;" />
+                                <span>Chỉ Sản Phẩm Xu Hướng</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 20px; height: 20px;" />
+                            <span class="fw-bold fs-6">Lọc Theo Giá:</span>
+                        </div>
+                        <form method="get" action="@Url.Action("Index", "Products", new { area = "Customer" })" class="price-filter-form" aria-label="Bộ lọc giá sản phẩm">
+                            @if (!string.IsNullOrEmpty(Model.CurrentCategorySlug))
+                            {
+                                <input type="hidden" name="categorySlug" value="@Model.CurrentCategorySlug" />
+                            }
+                            @if (!string.IsNullOrEmpty(Model.CurrentSort))
+                            {
+                                <input type="hidden" name="sort" value="@Model.CurrentSort" />
+                            }
+                            @if (Model.IsFeaturedFilter)
+                            {
+                                <input type="hidden" name="featured" value="true" />
+                            }
+                            @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+                            {
+                                <input type="hidden" name="search" value="@Model.SearchKeyword" />
+                            }
+                            @if (!string.IsNullOrEmpty(Model.BrandFilter))
+                            {
+                                <input type="hidden" name="brand" value="@Model.BrandFilter" />
+                            }
+
+                            <div class="price-input-group">
+                                <label for="minPriceInput" class="form-label">Giá từ</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">đ</span>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="minPriceInput"
+                                           name="minPrice"
+                                           min="0"
+                                           step="1000"
+                                           placeholder="Ví dụ 500000"
+                                           value="@(Model.MinPriceFilter?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" />
+                                </div>
+                            </div>
+
+                            <div class="price-input-group">
+                                <label for="maxPriceInput" class="form-label">Giá đến</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">đ</span>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="maxPriceInput"
+                                           name="maxPrice"
+                                           min="0"
+                                           step="1000"
+                                           placeholder="Ví dụ 2000000"
+                                           value="@(Model.MaxPriceFilter?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-danger d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                                </svg>
+                                Áp Dụng
+                            </button>
+
+                            @if (Model.HasActivePriceFilter)
+                            {
+                                <a href="@clearPriceFilterUrl" class="btn btn-outline-secondary price-filter-reset d-flex align-items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                                        <path d="M21 3v5h-5"></path>
+                                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                                        <path d="M3 21v-5h5"></path>
+                                    </svg>
+                                    Xóa Lọc
+                                </a>
+                            }
+                        </form>
+                    </div>
+
+                    @if (Model.AvailableBrands != null && Model.AvailableBrands.Any())
+                    {
+                        <div class="mt-4">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <img src="~/img/icon/icon-special.svg" alt="Brand" style="width: 20px; height: 20px;" />
+                                <span class="fw-bold fs-6">Lọc Theo Thương Hiệu:</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <select name="brand" id="brandFilter" class="form-select" style="width: 300px; max-width: 100%;" onchange="location.href = this.value;" aria-label="Lọc theo thương hiệu">
+                                    <option value="@Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter })">
+                                        Tất cả thương hiệu
+                                    </option>
+                                    @foreach (var brand in Model.AvailableBrands)
+                                    {
+                                        var brandUrl = Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug, sort = Model.CurrentSort, featured = Model.IsFeaturedFilter ? true : (bool?)null, search = Model.SearchKeyword, minPrice = Model.MinPriceFilter, maxPrice = Model.MaxPriceFilter, brand = brand });
+                                        var isSelected = Model.BrandFilter == brand;
+                                        if (isSelected)
+                                        {
+                                            <option value="@brandUrl" selected="selected">
+                                                @brand
+                                            </option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@brandUrl">
+                                                @brand
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                @if (!string.IsNullOrEmpty(Model.BrandFilter))
+                                {
+                                    <a href="@clearBrandFilterUrl" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" aria-label="Xóa lọc thương hiệu">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                        Xóa lọc
+                                    </a>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.BrandFilter))
+                            {
+                                <div class="mt-2">
+                                    <span class="badge bg-danger d-inline-flex align-items-center gap-2">
+                                        <img src="~/img/icon/icon-special.svg" alt="Brand" style="width: 16px; height: 16px;" />
+                                        <span>Thương hiệu: @Model.BrandFilter</span>
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="row mt-3 row-gap-4">
+                    @foreach (var product in Model.Products)
+                    {
+                        var imageUrl = product.Images?.FirstOrDefault()?.ImageUrl ?? "https://phutungnhapkhauchinhhang.com/wp-content/uploads/2020/06/default-thumbnail.jpg";
+                        var finalPrice = product.DiscountPrice ?? product.Price;
+                        var discountPercent = product.DiscountPrice.HasValue ? Math.Round((1 - (product.DiscountPrice.Value / product.Price)) * 100) : 0;
+
+                        <div class="col-xl-3 col-md-4 col-6">
+                            <article class="card position-relative custom-card-hover" aria-label="@product.Name">
+                                <div class="position-relative" style="overflow: hidden;">
+                                    <a href="/product/@product.Slug" class="nav-link p-2 d-block" aria-label="Xem chi tiết @product.Name">
+                                        <img src="@imageUrl" class="img-fluid card-img-top"
+                                             style="height: 240px !important;object-fit: cover; width: 100%;" alt="@product.Name" loading="lazy">
+                                    </a>
+                                    @if (discountPercent > 0)
+                                    {
+                                        <span class="badge text-bg-danger position-absolute product-card-badge d-flex align-items-center">
+                                            <img src="~/img/icon/icon-special.svg" alt="Tag" style="width: 14px; height: 14px; margin-right: 4px;" />
+                                            -@discountPercent%
+                                        </span>
+                                    }
+                                </div>
+                                <div class="card-body p-3">
+                                    <a class="nav-link fs-6 mb-2" href="/product/@product.Slug" aria-label="@product.Name">
+                                        @product.Name
+                                    </a>
+
+                                    <div class="product-price">
+                                        <span class="current-price" aria-label="Giá sản phẩm">
+                                            @finalPrice.ToString("N0")đ
+                                        </span>
+                                        @if (product.DiscountPrice.HasValue)
+                                        {
+                                            <span class="old-price" aria-label="Giá gốc">
+                                                @product.Price.ToString("N0")đ
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <div class="product-actions">
+                                        <button class="btn btn-danger btn-sm d-flex align-items-center justify-content-center" onclick="buyNow(@product.Id)" aria-label="Mua ngay @product.Name">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline>
+                                            </svg>
+                                            Mua
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center" onclick="addToCart(@product.Id)" aria-label="Thêm @product.Name vào giỏ hàng">
+                                            <img src="~/img/icon/icon-cart.svg" alt="Thêm vào giỏ" style="width: 18px; height: 18px;" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Products.Count == 0)
+                {
+                    <div class="text-center empty-products mt-5">
+                        <img src="~/img/icon/icon-bag.svg" alt="Empty" class="empty-products-icon mb-4" style="width: 80px; height: 80px; opacity: 0.3;" />
+                        <h4 class="fw-bold mb-3">Không tìm thấy sản phẩm</h4>
+                        <p class="text-muted mb-4">
+                            @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+                            {
+                                <span>Không có sản phẩm nào phù hợp với từ khóa "<strong>@Model.SearchKeyword</strong>"</span>
+                            }
+                            else if (Model.HasActivePriceFilter)
+                            {
+                                <span>Không có sản phẩm nào phù hợp trong khoảng giá bạn đã chọn.</span>
+                            }
+                            else if (Model.IsFeaturedFilter)
+                            {
+                                <span>Hiện tại không có sản phẩm xu hướng nào trong danh mục này.</span>
+                            }
+                            else if (!string.IsNullOrEmpty(Model.BrandFilter))
+                            {
+                                <span>Không có sản phẩm nào của thương hiệu "<strong>@Model.BrandFilter</strong>" trong danh mục này.</span>
+                            }
+                            else
+                            {
+                                <span>Không có sản phẩm nào trong danh mục này.</span>
+                            }
+                        </p>
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            @if (!string.IsNullOrEmpty(Model.SearchKeyword) || Model.IsFeaturedFilter || Model.HasActivePriceFilter || !string.IsNullOrEmpty(Model.BrandFilter))
+                            {
+                                <a href="@Url.Action("Index", "Products", new { area = "Customer", categorySlug = Model.CurrentCategorySlug })" 
+                                   class="btn btn-outline-danger d-flex align-items-center justify-content-center" aria-label="Xem tất cả sản phẩm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                    </svg>
+                                    Xem Tất Cả Sản Phẩm
+                                </a>
+                            }
+                            <a href="@Url.Action("Index", "Home", new { area = "Customer" })" class="btn btn-danger d-flex align-items-center justify-content-center" aria-label="Về trang chủ">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                </svg>
+                                Về Trang Chủ
+                            </a>
+                        </div>
+                    </div>
+                }
+
+                
+                @if (Model.TotalItems > 0)
+                {
+                    <nav aria-label="Phân trang sản phẩm" class="mt-5">
+                        @if (Model.TotalPages > 1)
+                        {
+                            <ul class="pagination pagination-danger justify-content-center">
+                                @{
+                                    int startPage = Math.Max(1, Model.CurrentPage - 2);
+                                    int endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                                    
+                                    Func<int, string> getPageUrl = (pageNum) =>
+                                    {
+                                        return Url.Action("Index", "Products", new 
+                                        { 
+                                            area = "Customer", 
+                                            categorySlug = Model.CurrentCategorySlug, 
+                                            sort = Model.CurrentSort, 
+                                            featured = Model.IsFeaturedFilter ? true : (bool?)null,
+                                            search = Model.SearchKeyword,
+                                            minPrice = Model.MinPriceFilter,
+                                            maxPrice = Model.MaxPriceFilter,
+                                            brand = Model.BrandFilter,
+                                            page = pageNum
+                                        }) ?? string.Empty;
+                                    };
+                                  }
+
+                                
+                                @if (Model.HasPreviousPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link d-flex align-items-center justify-content-center" href="@getPageUrl(Model.CurrentPage - 1)" aria-label="Trang trước">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="15 18 9 12 15 6"></polyline>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link d-flex align-items-center justify-content-center" aria-label="Trang trước">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="15 18 9 12 15 6"></polyline>
+                                            </svg>
+                                        </span>
+                                    </li>
+                                }
+
+                                
+                                @if (startPage > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@getPageUrl(1)" aria-label="Trang 1">1</a>
+                                    </li>
+                                    @if (startPage > 2)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                }
+
+                                
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    if (i == Model.CurrentPage)
+                                    {
+                                        <li class="page-item active" aria-current="page">
+                                            <span class="page-link">@i</span>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li class="page-item">
+                                            <a class="page-link" href="@getPageUrl(i)" aria-label="Trang @i">@i</a>
+                                        </li>
+                                    }
+                                }
+
+                                
+                                @if (endPage < Model.TotalPages)
+                                {
+                                    @if (endPage < Model.TotalPages - 1)
+                                    {
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    }
+                                    <li class="page-item">
+                                        <a class="page-link" href="@getPageUrl(Model.TotalPages)" aria-label="Trang @Model.TotalPages">@Model.TotalPages</a>
+                                    </li>
+                                }
+
+                                
+                                @if (Model.HasNextPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link d-flex align-items-center justify-content-center" href="@getPageUrl(Model.CurrentPage + 1)" aria-label="Trang sau">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="9 18 15 12 9 6"></polyline>
+                                            </svg>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link d-flex align-items-center justify-content-center" aria-label="Trang sau">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="9 18 15 12 9 6"></polyline>
+                                            </svg>
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        
+                        
+                        <div class="text-center mt-3">
+                            <div class="pagination-info d-flex align-items-center justify-content-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d6efd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                                <small class="text-muted fw-semibold">
+                                    Hiển thị <strong class="text-danger">@((Model.CurrentPage - 1) * Model.PageSize + 1)</strong> - <strong class="text-danger">@(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalItems))</strong> 
+                                    trong tổng số <strong class="text-danger">@Model.TotalItems</strong> sản phẩm
+                                </small>
+                            </div>
+                        </div>
+                    </nav>
+                }
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        function addToCart(productId) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            if (!token) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Không tìm thấy token xác thực. Vui lòng tải lại trang.'
+                });
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("AddToCart", "CartItems", new { area = "Customer" })',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: 1,
+                    __RequestVerificationToken: token
+                },
+                success: function(data) {
+                    if (data.success) {
+                        if (typeof showSuccess === 'function') {
+                            showSuccess('Đã thêm sản phẩm vào giỏ hàng thành công!');
+                        } else {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: 'Đã thêm sản phẩm vào giỏ hàng thành công!',
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                        }
+                        if (data.cartCount !== undefined) {
+                            if (typeof updateCartCount === 'function') {
+                                updateCartCount(data.cartCount);
+                            }
+                        }
+                    } else {
+                        if (data.requireLogin) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Yêu cầu đăng nhập',
+                                text: data.message,
+                                showCancelButton: true,
+                                confirmButtonText: 'Đăng nhập ngay',
+                                cancelButtonText: 'Để sau',
+                                confirmButtonColor: '#dc3545'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = '/Identity/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                                }
+                            });
+                        } else {
+                            if (typeof showError === 'function') {
+                                showError(data.message || 'Có lỗi xảy ra. Vui lòng thử lại!');
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: data.message || 'Có lỗi xảy ra. Vui lòng thử lại!'
+                                });
+                            }
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    if (typeof showError === 'function') {
+                        showError('Có lỗi xảy ra. Vui lòng thử lại!');
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi!',
+                            text: 'Có lỗi xảy ra. Vui lòng thử lại!'
+                        });
+                    }
+                }
+            });
+        }
+
+        function buyNow(productId) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            if (!token) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Không tìm thấy token xác thực. Vui lòng tải lại trang.'
+                });
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("AddToCart", "CartItems", new { area = "Customer" })',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: 1,
+                    __RequestVerificationToken: token
+                },
+                success: function(data) {
+                    if (data.success) {
+                        window.location.href = '@Url.Action("Index", "CartItems", new { area = "Customer" })';
+                    } else {
+                        if (data.requireLogin) {
+                            window.location.href = '/Identity/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi!',
+                                text: data.message || 'Có lỗi xảy ra. Vui lòng thử lại!'
+                            });
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Lỗi!',
+                        text: 'Có lỗi xảy ra. Vui lòng thử lại!'
+                    });
+                }
+            });
+        }
+    </script>
+}

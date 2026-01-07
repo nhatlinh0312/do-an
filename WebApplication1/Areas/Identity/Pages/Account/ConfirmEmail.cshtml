@@ -1,0 +1,96 @@
+﻿@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Xác nhận tài khoản";
+    var success = string.Equals(Model.StatusMessage, "Tài khoản đã được xác minh.", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="confirm-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-5 text-center">
+                        <div class="confirm-icon mx-auto mb-4 @(success ? "confirm-icon--success" : "confirm-icon--error")">
+                            @if (success)
+                            {
+                                <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                                    <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                </svg>
+                            }
+                            else
+                            {
+                                <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                                    <path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 14h-2v-2h2Zm0-4h-2V7h2Z" />
+                                </svg>
+                            }
+                        </div>
+
+                        <h1 class="h3 fw-semibold mb-3">@ViewData["Title"]</h1>
+                        <p class="text-muted mb-4">
+                            @Model.StatusMessage
+                        </p>
+
+                        @if (success)
+                        {
+                            <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                                <a asp-page="Login" class="btn btn-primary px-4">
+                                    Đăng nhập ngay
+                                </a>
+                                <a class="btn btn-outline-secondary px-4" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                                    Quay về trang chủ
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning text-start" role="alert">
+                                Nếu bạn gặp khó khăn khi xác nhận email, hãy thử gửi lại đường dẫn kích hoạt hoặc liên hệ đội ngũ hỗ trợ PickleBall Store.
+                            </div>
+                            <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                                <a asp-page="RegisterConfirmation" class="btn btn-primary px-4">
+                                    Gửi lại email xác nhận
+                                </a>
+                                <a class="btn btn-outline-secondary px-4" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                                    Quay về trang chủ
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .confirm-wrapper {
+        background: linear-gradient(135deg, #f9fbff 0%, #fff8f5 100%);
+        min-height: calc(100vh - 120px);
+    }
+
+    .confirm-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .confirm-icon--success {
+        background: rgba(25, 135, 84, 0.15);
+        color: #198754;
+    }
+
+    .confirm-icon--error {
+        background: rgba(220, 53, 69, 0.15);
+        color: #dc3545;
+    }
+
+    @@media (max-width: 576px) {
+        .card-body {
+            padding: 2.25rem !important;
+        }
+    }
+</style>

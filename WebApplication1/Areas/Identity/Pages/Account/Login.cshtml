@@ -1,0 +1,367 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Đăng Nhập";
+}
+
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: var(--primary-color);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(206, 1, 11, 0.1);
+        outline: none;
+    }
+
+    .btn-auth {
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+    }
+
+    .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #ff6b6b;
+        text-decoration: underline;
+    }
+
+    .btn-google {
+        background: #fff;
+        border: 2px solid #db4437;
+        color: #db4437;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-google:hover {
+        background: #db4437;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(219, 68, 55, 0.3);
+    }
+
+    .divider {
+        margin: 1.5rem 0;
+    }
+
+        /* Nhóm "Ghi nhớ đăng nhập" hiển thị ngang hàng */
+    .remember-me-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding-left: 0;
+    }
+
+    /* Ẩn checkbox thật nhưng vẫn focus được */
+    .remember-me-check input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .remember-me-visual {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .remember-box {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        border: 2px solid #6c757d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        background-color: #fff;
+        color: transparent;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .remember-text {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .remember-me-check input[type="checkbox"]:focus + .remember-me-visual .remember-box {
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+        border-color: #dc3545;
+    }
+
+    .remember-me-check input[type="checkbox"]:checked + .remember-me-visual .remember-box {
+        border-color: #dc3545;
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+
+
+</style>
+
+<main class="body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                </div>
+                <h1 class="auth-title">Đăng Nhập</h1>
+                <p class="auth-subtitle">Chào mừng bạn trở lại!</p>
+            </div>
+
+            @if (ViewData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-check-circle me-2"></i>
+                    @ViewData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none" role="alert" id="loginErrorSummary">
+                    <i class="fa-solid fa-circle-exclamation me-2" aria-hidden="true"></i>
+                    <span>Có lỗi khi đăng nhập, vui lòng kiểm tra lại thông tin bên dưới.</span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.Email" class="form-label-custom">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        Email
+                    </label>
+                    <input asp-for="Input.Email" class="form-control form-control-custom" autocomplete="username" aria-required="true"
+                           placeholder="name@example.com" id="emailInput" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.Password" class="form-label-custom">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        Mật khẩu
+                    </label>
+                    <div class="position-relative">
+                        <input asp-for="Input.Password"
+                               class="form-control form-control-custom pe-5"
+                               autocomplete="current-password"
+                               aria-required="true"
+                               placeholder="Nhập mật khẩu"
+                               id="passwordInput" />
+                        <button type="button"
+                                class="btn btn-link text-muted position-absolute top-50 end-0 translate-middle-y me-2 p-0"
+                                tabindex="-1"
+                                aria-label="Hiển thị/ẩn mật khẩu"
+                                id="togglePassword">
+                            <i class="fa-regular fa-eye" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center form-group-custom">
+                    <div class="form-check remember-me-check mb-0">
+                        <input asp-for="Input.RememberMe" id="rememberMeCheckbox" />
+                        <label for="rememberMeCheckbox" class="remember-me-visual mb-0">
+                            <span class="remember-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            <span class="remember-text">Ghi nhớ đăng nhập trên thiết bị này</span>
+                        </label>
+                    </div>
+                    <a asp-page="./ForgotPassword" class="auth-link">Quên Mật Khẩu?</a>
+                </div>
+
+                <div class="form-group-custom mb-3">
+                    <button id="login-submit" type="submit" class="btn btn-auth">
+                        <i class="fa-solid fa-right-to-bracket me-2" aria-hidden="true"></i>Đăng Nhập
+                    </button>
+                </div>
+
+                <div class="auth-links mt-2">
+                    <p class="mb-2">
+                        Bạn chưa có tài khoản?
+                        <a asp-page="./Register" class="auth-link" asp-route-returnUrl="@Model.ReturnUrl">Đăng Ký Ngay</a>
+                    </p>
+                </div>
+            </form>
+
+            @* Nút đăng nhập Google đặt riêng, tránh lồng form *@
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="form-group-custom mt-4">
+                    <div class="divider d-flex align-items-center my-3">
+                        <div class="flex-grow-1 border-top"></div>
+                        <span class="px-3 text-muted">Hoặc đăng nhập bằng</span>
+                        <div class="flex-grow-1 border-top"></div>
+                    </div>
+
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+                        <div>
+                            @foreach (var provider in Model.ExternalLogins!)
+                            {
+                                if (provider.Name == "Google")
+                                {
+                                    <button type="submit"
+                                            class="btn btn-google w-100 py-2 mb-2"
+                                            name="provider"
+                                            value="@provider.Name"
+                                            title="Đăng nhập bằng tài khoản @provider.DisplayName">
+                                        <i class="fab fa-google me-2" aria-hidden="true"></i>
+                                        Đăng Nhập Với Google
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit"
+                                            class="btn btn-outline-secondary w-100 py-2 mb-2"
+                                            name="provider"
+                                            value="@provider.Name"
+                                            title="Đăng nhập bằng tài khoản @provider.DisplayName">
+                                        @provider.DisplayName
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Tự động focus vào password field nếu email đã được điền sẵn
+        document.addEventListener('DOMContentLoaded', function () {
+            var emailInput = document.getElementById('emailInput');
+            var passwordInput = document.getElementById('passwordInput');
+            
+            if (emailInput && emailInput.value && passwordInput) {
+                // Email đã được điền sẵn, focus vào password field
+                setTimeout(function() {
+                    passwordInput.focus();
+                }, 100);
+            }
+
+            // Hiển thị/ẩn mật khẩu
+            var togglePassword = document.getElementById('togglePassword');
+            var toggleIcon = document.getElementById('togglePasswordIcon');
+            if (togglePassword && passwordInput && toggleIcon) {
+                togglePassword.addEventListener('click', function () {
+                    var isPassword = passwordInput.type === 'password';
+                    passwordInput.type = isPassword ? 'text' : 'password';
+                    toggleIcon.classList.toggle('fa-eye');
+                    toggleIcon.classList.toggle('fa-eye-slash');
+                });
+            }
+
+            // Hiển thị khung lỗi tổng quan khi có lỗi model
+            var errorSummary = document.getElementById('loginErrorSummary');
+            if (errorSummary && errorSummary.querySelector('ul')) {
+                var hasErrors = errorSummary.querySelectorAll('li').length > 0;
+                if (hasErrors) {
+                    errorSummary.classList.remove('d-none');
+                }
+            }
+
+        });
+    </script>
+}

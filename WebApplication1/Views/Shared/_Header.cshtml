@@ -1,0 +1,693 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+<style>
+    /* ===========================
+       HEADER - PICKLEBALL STORE
+       Giao diện hiện đại, mượt mà
+       =========================== */
+
+    :root {
+        --header-bg: #ffffff;
+        --header-bg-mobile: #faefda;
+        --header-accent: #dc3545;
+        --header-text: #111827;
+        --header-text-muted: #6b7280;
+        --header-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+        --header-shadow-strong: 0 16px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Khối header PC sticky, bo mượt + shadow khi scroll */
+    .header.header-pc {
+        transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+        backface-visibility: hidden;
+        will-change: box-shadow, transform;
+    }
+
+    .header.header-pc.scrolled {
+        box-shadow: var(--header-shadow-strong);
+        transform: translateY(-1px);
+        background-color: rgba(255, 255, 255, 0.98) !important;
+    }
+
+    /* Thanh top bar: mỏng, hiện đại hơn */
+    .top_bar {
+        background: linear-gradient(90deg, #111827 0%, #1f2937 50%, #111827 100%);
+        color: #e5e7eb;
+        font-size: 0.9rem;
+    }
+
+    .top_bar .nav-link {
+        color: #e5e7eb !important;
+        padding-inline: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .top_bar .nav-link:hover {
+        color: #ffffff !important;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .top_bar img {
+        flex-shrink: 0;
+    }
+
+    /* Khối giữa header */
+    .header_middle {
+        background: var(--header-bg);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+        transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .header.scrolled .header_middle {
+        border-bottom-color: rgba(148, 163, 184, 0.35);
+    }
+
+    /* Logo + text */
+    .header-logo span {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.8rem;
+    }
+
+    .header-logo span:first-child {
+        font-size: 1rem;
+    }
+
+    .header-logo:hover {
+        text-decoration: none;
+        opacity: 0.9;
+    }
+
+    /* Menu điều hướng chính */
+    .header-menu-container {
+        transition: flex-basis 0.3s ease, max-width 0.3s ease, opacity 0.3s ease;
+    }
+
+    .header-menu {
+        font-size: 0.95rem;
+    }
+
+    .header-menu .nav-link {
+        color: var(--header-text-muted);
+        position: relative;
+        padding-bottom: 0.3rem;
+        transition: color 0.2s ease, font-weight 0.2s ease;
+    }
+
+    /* Removed ::after pseudo-element that created red horizontal line under navigation items */
+
+    .header-menu .nav-link:hover,
+    .header-menu .nav-link:focus,
+    .header-menu .nav-link.active {
+        color: var(--header-accent) !important;
+        font-weight: 600;
+    }
+
+    /* Khi search mở: cho menu co lại nhẹ, tạo khoảng cho ô search */
+    .header-menu-container.search-active {
+        flex: 0.7 1 auto !important;
+        opacity: 0.9;
+    }
+
+    /* Ô tìm kiếm inline */
+    .header-search-wrapper {
+        min-width: 40px;
+    }
+
+    .inline-search-box {
+        position: relative;
+        width: 260px;
+        max-width: 55vw;
+        margin-left: 0.25rem;
+        transform-origin: right center;
+        animation: headerSearchIn 0.18s ease-out;
+    }
+
+    .inline-search-box .search-box {
+        padding-right: 2.5rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .inline-search-box .search-box:focus {
+        border-color: var(--header-accent);
+        box-shadow: 0 0 0 1px rgba(220, 53, 69, 0.4), 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    @@keyframes headerSearchIn {
+        from {
+            opacity: 0;
+            transform: scale(0.96) translateX(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1) translateX(0);
+        }
+    }
+
+    /* Kết quả tìm kiếm dropdown */
+    .search-result {
+        border-radius: 0.75rem !important;
+        border-color: rgba(148, 163, 184, 0.5) !important;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18) !important;
+        overflow: hidden;
+    }
+
+    /* Icon khu vực bên phải: cart, tracking, user */
+    .header-icons .header-icon-item a {
+        border-radius: 999px;
+        transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .header-icons .header-icon-item a:hover {
+        background-color: rgba(248, 250, 252, 0.9);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    }
+
+    .cart-count-badge {
+        font-size: 0.7rem;
+        min-width: 18px;
+        min-height: 18px;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* User dropdown */
+    .header-user .dropdown-toggle {
+        cursor: pointer;
+        padding: 0.25rem 0.4rem;
+        border-radius: 999px;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .header-user .dropdown-toggle:hover {
+        background-color: rgba(248, 250, 252, 0.9);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-user .dropdown-menu {
+        border-radius: 0.75rem;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .header-user .dropdown-item {
+        font-size: 0.95rem;
+    }
+
+    /* Header Mobile */
+    .header-mobile {
+        transition: box-shadow 0.25s ease, background-color 0.25s ease;
+        background: var(--header-bg-mobile) !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .header-mobile.scrolled {
+        box-shadow: var(--header-shadow-soft);
+        background-color: rgba(250, 239, 218, 0.98) !important;
+    }
+
+    .header-mobile .nav-link {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .header-mobile .btn {
+        border-radius: 999px;
+    }
+
+    /* Responsive tinh chỉnh nhỏ */
+    @@media (max-width: 992px) {
+        .header-middle .header-main-content {
+            gap: 0.85rem !important;
+        }
+
+        .inline-search-box {
+            width: 220px;
+            max-width: 60vw;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .top_bar {
+            font-size: 0.8rem;
+        }
+    }
+</style>
+
+<!-- Header Container - Không bọc trong div để tránh ảnh hưởng đến sticky -->
+<section class="header shadow-sm header-pc" id="mainHeader" style="position: sticky !important; top: 0 !important; z-index: 1030 !important; background: white !important; width: 100% !important;">
+        <div class="top_bar py-1">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-6 col-md-8 d-flex align-items-center">
+                        <ul class="navbar-nav d-flex flex-row gap-5">
+                            <li class="nav-item text-white d-flex align-items-center gap-2">
+                                <img src="~/img/icon/icon-gg.svg" alt="Email" style="width: 18px; height: 18px; filter: brightness(0) invert(1);" />
+                                <a class="nav-link d-inline" href="mailto:pickleball@store.vn">pickleball@store.vn</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-xl-6 col-md-4 d-none d-md-flex justify-content-end align-items-center">
+                        <ul class="navbar-nav  d-flex flex-row flex-wrap fs-5 gap-3 text-white">
+                            <li><a href="#" class="text-white"><img src="~/img/icon/icon-fb.svg" alt="Facebook" style="width: 24px; height: 24px;" /></a></li>
+                            <li><a href="#" class="text-white"><img src="~/img/icon/icon-ytb.svg" alt="YouTube" style="width: 24px; height: 24px;" /></a></li>
+                            <li><a href="#" class="text-white"><img src="~/img/icon/icon-fb2.svg" alt="Instagram" style="width: 24px; height: 24px;" /></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="header-sticky" class="w-100" sticky-scroll>
+            <div class="header_middle py-3 bg-menu-custom">
+                <div class="container">
+                    <div class="header-main-content d-flex align-items-center gap-3 position-relative" style="flex-wrap: nowrap; overflow: visible;">
+                        <!-- Left Section: Logo -->
+                        <div class="flex-shrink-0">
+                            <a href="/" class="d-flex align-items-center header-logo text-decoration-none">
+                                <img src="~/img/icon/logo.webp" alt="PickleBall Store" style="width: 40px; height: 40px; margin-right: 8px; object-fit: contain;" />
+                                <div class="d-flex flex-column">
+                                    <span class="fw-bold text-dark" style="font-size: 18px; line-height: 1.2; letter-spacing: 0.5px;">PICKLEBALL</span>
+                                    <span class="fw-bold text-dark" style="font-size: 12px; line-height: 1.2; letter-spacing: 0.5px;">STORE</span>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- Center Section: Menu Items -->
+                        <div class="header-menu-container d-flex justify-content-center" style="flex: 1 1 auto; min-width: 0; transition: flex-grow 0.3s ease;">
+                            <ul class="navbar-nav d-flex flex-row align-items-center gap-4 mb-0 header-menu" style="white-space: nowrap;">
+                                <li class="nav-item">
+                                    <a href="/" class="nav-link fw-medium px-2">Trang Chủ</a>
+                                </li>
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle fw-medium px-2" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Sản Phẩm
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        @await Component.InvokeAsync("CategoryMenu")
+                                    </ul>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a asp-area="Customer" asp-controller="News" asp-action="Index" class="nav-link fw-medium px-2">Tin Tức</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Search Section: Inline Search Box -->
+                        <div class="header-search-container d-flex align-items-center flex-shrink-0">
+                            <div class="header-search-wrapper d-flex align-items-center position-relative">
+                                <button type="button" class="btn btn-link text-decoration-none p-0 d-flex align-items-center justify-content-center search-icon-btn" 
+                                        style="width: 40px; height: 40px; flex-shrink: 0;" 
+                                        aria-label="Tìm kiếm"
+                                        onmouseenter="showSearchBox()"
+                                        onclick="toggleSearchBox()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <path d="m21 21-4.35-4.35"></path>
+                                    </svg>
+                                </button>
+                                
+                                <!-- Inline Search Box -->
+                                <div id="inlineSearchBox" class="inline-search-box" style="display: none;">
+                                    <form id="searchForm" class="position-relative" role="search" aria-label="Tìm kiếm sản phẩm">
+                                        <input type="text" id="searchInput" class="form-control search-box"
+                                            placeholder="Tìm Kiếm Sản Phẩm . . ."
+                                            aria-label="Nhập từ khóa tìm kiếm"
+                                            autocomplete="off">
+
+                                        <button type="submit" class="btn btn-danger position-absolute top-0 end-0 d-flex align-items-center justify-content-center" aria-label="Tìm kiếm" style="height: 100%; border-radius: 0 0.375rem 0.375rem 0;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="11" cy="11" r="8"></circle>
+                                                <path d="m21 21-4.35-4.35"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Search Results - Đặt bên ngoài inlineSearchBox để không bị overflow hidden -->
+                                <div id="searchResults"
+                                    class="search-result position-absolute top-100 start-0 mt-2 rounded border shadow-sm bg-white"
+                                    style="display: none; max-height: 400px; overflow-y: auto; z-index: 1050;">
+                                    <table class="table table-striped mb-0">
+                                        <tbody id="searchResultsBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div id="searchNoResults"
+                                    class="search-result position-absolute top-100 start-0 mt-2 rounded border shadow-sm bg-white"
+                                    style="display: none; z-index: 1050;">
+                                    <div class="text-center p-3">
+                                        Không tìm thấy sản phẩm
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Section: Icons + User -->
+                        <div class="d-flex align-items-center gap-3 flex-shrink-0 header-icons">
+
+                            <!-- Giỏ Hàng -->
+                            <div class="position-relative header-icon-item">
+                                <a asp-area="Customer" asp-controller="CartItems" asp-action="Index" aria-label="Xem giỏ hàng" class="text-decoration-none d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <img src="~/img/icon/icon-cart.svg" alt="Giỏ hàng" style="width: 22px; height: 22px;" />
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count-badge" id="cartCountBadge" style="display: none;">
+                                        <span id="cartCount">0</span>
+                                    </span>
+                                </a>
+                            </div>
+
+                            <!-- Đơn Hàng Của Tôi -->
+                            <div class="header-icon-item">
+                                <a asp-area="Customer" asp-controller="OrderHistory" asp-action="Index" aria-label="Theo dõi đơn hàng" class="text-decoration-none d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <img src="~/img/icon/icon-tracking.svg" alt="Đơn hàng" style="width: 22px; height: 22px;" />
+                                </a>
+                            </div>
+
+                            <!-- User Account -->
+                            <div class="header-user">
+                                @if (!SignInManager.IsSignedIn(User))
+                                {
+                                    <div class="dropdown">
+                                        <div class="cursor-pointer dropdown-toggle d-flex align-items-center gap-2"
+                                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <img src="~/img/icon/icon-user.svg" alt="Tài khoản" style="width: 22px; height: 22px;" />
+                                            <span class="d-none d-lg-inline text-dark fw-medium">Tài Khoản</span>
+                                        </div>
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Register">
+                                                    Đăng Ký
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Login">Đăng Nhập</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                                else
+                                {
+                                    var user = await UserManager.GetUserAsync(User);
+                                    var displayName = !string.IsNullOrEmpty(user?.FullName) ? user.FullName : user?.Email ?? User.Identity?.Name ?? "Người dùng";
+
+                                    <div class="dropdown">
+                                        <div class="cursor-pointer dropdown-toggle d-flex align-items-center gap-2"
+                                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <img src="~/img/icon/icon-user.svg" alt="Tài khoản" style="width: 22px; height: 22px;" />
+                                            <span class="d-none d-lg-inline text-dark fw-medium" style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@displayName</span>
+                                        </div>
+
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                                                    Thông Tin Cá Nhân
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Customer" asp-controller="OrderHistory"
+                                                    asp-action="Index">Đơn Hàng Của Tôi</a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Customer" asp-controller="CouponHistory"
+                                                   asp-action="Index">Mã Giảm Giá Đã Dùng</a>
+                                            </li>
+                                            @* <li><a class="dropdown-item" href="#">Sản Phẩm Yêu Thích</a></li> *@
+                                            <li>
+                                                <form class="dropdown-item p-0" asp-area="Identity" asp-page="/Account/Logout"
+                                                    asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                                    <button type="submit"
+                                                        class="btn btn-link text-decoration-none w-100 text-start">
+                                                        Đăng Xuất
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Mobile Header - Sticky -->
+<section class="header-mobile bg-menu-custom" id="mobileHeader" style="position: sticky !important; top: 0 !important; z-index: 1030 !important; background: #faefda !important; width: 100% !important;">
+        <div class="p-3">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-6">
+                    <a href="/" class="text-decoration-none d-flex align-items-center">
+                        <img src="~/img/icon/logo.webp" alt="PickleBall Store" style="width: 30px; height: 30px; margin-right: 4px; object-fit: contain;" />
+                        <span class="fw-bold text-dark" style="font-size: 16px;">PickleBall Store</span>
+                    </a>
+                </div>
+
+                <div class="col-6 text-end">
+                    <span class="" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false"
+                        aria-controls="collapseExample">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #212529;">
+                            <line x1="4" y1="6" x2="20" y2="6"></line>
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                            <line x1="4" y1="18" x2="20" y2="18"></line>
+                        </svg>
+                    </span>
+                </div>
+
+                <div class="collapse" id="collapseExample">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="/">Trang Chủ</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                Sản Phẩm
+                            </a>
+                            <ul class="dropdown-menu">
+                                @await Component.InvokeAsync("CategoryMenu")
+                            </ul>
+
+                        </li>
+                        <li class="nav-item">
+                            <a asp-area="Customer" asp-controller="News" asp-action="Index" class="nav-link">Tin Tức</a>
+                        </li>
+                    </ul>
+                    <form id="searchFormMobile" class="position-relative" role="search">
+                        <input id="searchInputMobile" class="form-control me-2" type="search"
+                            placeholder="Tìm Kiếm . . ." aria-label="Search">
+                        <button class="btn btn-danger position-absolute end-0 top-0 d-flex align-items-center justify-content-center" type="submit" style="height: 100%;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="mt-3">
+                        @if (!SignInManager.IsSignedIn(User))
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-danger">Đăng Nhập</a>
+                            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-danger">Đăng Ký</a>
+                        }
+                        else
+                        {
+                            var user = await UserManager.GetUserAsync(User);
+                            var displayName = !string.IsNullOrEmpty(user?.FullName) ? user.FullName : user?.Email ?? User.Identity?.Name ?? "Người dùng";
+
+                            <div class="mb-2">
+                                <span class="text-white">Xin chào: @displayName</span>
+                            </div>
+                            <form asp-area="Identity" asp-page="/Account/Logout"
+                                asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                <button type="submit" class="btn btn-danger">Đăng Xuất</button>
+                            </form>
+                            <div class="mt-3 d-grid gap-2">
+                                <a asp-area="Customer" asp-controller="OrderHistory" asp-action="Index" class="btn btn-outline-secondary btn-sm">Đơn Hàng Của Tôi</a>
+                                <a asp-area="Customer" asp-controller="CouponHistory" asp-action="Index" class="btn btn-outline-secondary btn-sm">Mã Giảm Giá Đã Dùng</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<script>
+    let searchBoxVisible = false;
+    let searchHoverTimeout = null;
+
+    function showSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox && !searchBoxVisible) {
+            clearTimeout(searchHoverTimeout);
+            searchBox.style.display = 'block';
+            searchBoxVisible = true;
+            
+            // Add class để trigger CSS transition - menu sẽ co lại
+            if (menuContainer) {
+                menuContainer.classList.add('search-active');
+            }
+            
+            // Force reflow để trigger animation
+            requestAnimationFrame(() => {
+                searchBox.offsetHeight;
+            });
+            
+            // Focus vào input khi mở
+            setTimeout(() => {
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+            }, 150);
+        }
+    }
+
+    function hideSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox && searchBoxVisible) {
+            // Delay để cho phép hover vào search box
+            searchHoverTimeout = setTimeout(() => {
+                const searchWrapper = document.querySelector('.header-search-wrapper');
+                if (searchWrapper && !searchWrapper.matches(':hover')) {
+                    searchBox.style.display = 'none';
+                    searchBoxVisible = false;
+                    
+                    // Remove class - menu sẽ expand lại
+                    if (menuContainer) {
+                        menuContainer.classList.remove('search-active');
+                    }
+                }
+            }, 200);
+        }
+    }
+
+    function toggleSearchBox() {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const menuContainer = document.querySelector('.header-menu-container');
+        if (searchBox) {
+            const isVisible = searchBox.style.display !== 'none';
+            searchBox.style.display = isVisible ? 'none' : 'block';
+            searchBoxVisible = !isVisible;
+            
+            if (menuContainer) {
+                if (!isVisible) {
+                    menuContainer.classList.add('search-active');
+                } else {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+            
+            if (!isVisible) {
+                // Force reflow để trigger animation
+                requestAnimationFrame(() => {
+                    searchBox.offsetHeight;
+                });
+                
+                // Focus vào input khi mở
+                setTimeout(() => {
+                    const searchInput = document.getElementById('searchInput');
+                    if (searchInput) {
+                        searchInput.focus();
+                    }
+                }, 150);
+            }
+        }
+    }
+
+    // Hover events
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchIcon = document.querySelector('.search-icon-btn');
+        const searchWrapper = document.querySelector('.header-search-wrapper');
+        
+        if (searchIcon && searchWrapper) {
+            // Show on hover
+            searchIcon.addEventListener('mouseenter', showSearchBox);
+            searchWrapper.addEventListener('mouseenter', function() {
+                clearTimeout(searchHoverTimeout);
+            });
+            
+            // Hide on mouse leave
+            searchWrapper.addEventListener('mouseleave', hideSearchBox);
+        }
+    });
+
+    // Đóng search box khi click bên ngoài
+    document.addEventListener('click', function(event) {
+        const searchBox = document.getElementById('inlineSearchBox');
+        const searchWrapper = document.querySelector('.header-search-wrapper');
+        
+        if (searchBox && searchWrapper && searchBoxVisible) {
+            const isClickInside = searchWrapper.contains(event.target);
+            
+            if (!isClickInside) {
+                searchBox.style.display = 'none';
+                searchBoxVisible = false;
+                const menuContainer = document.querySelector('.header-menu-container');
+                if (menuContainer) {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+        }
+    });
+
+    // Đóng search box khi nhấn ESC
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const searchBox = document.getElementById('inlineSearchBox');
+            const menuContainer = document.querySelector('.header-menu-container');
+            if (searchBox && searchBoxVisible) {
+                searchBox.style.display = 'none';
+                searchBoxVisible = false;
+                if (menuContainer) {
+                    menuContainer.classList.remove('search-active');
+                }
+            }
+        }
+    });
+
+    // Thêm class 'scrolled' khi scroll để tăng shadow cho header
+    let lastScrollTop = 0;
+    const headerPC = document.getElementById('mainHeader');
+    const headerMobile = document.getElementById('mobileHeader');
+    
+    window.addEventListener('scroll', function() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Thêm class scrolled khi scroll xuống
+        if (scrollTop > 10) {
+            if (headerPC) {
+                headerPC.classList.add('scrolled');
+            }
+            if (headerMobile) {
+                headerMobile.classList.add('scrolled');
+            }
+        } else {
+            if (headerPC) {
+                headerPC.classList.remove('scrolled');
+            }
+            if (headerMobile) {
+                headerMobile.classList.remove('scrolled');
+            }
+        }
+        
+        lastScrollTop = scrollTop;
+    }, false);
+</script>

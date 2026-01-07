@@ -1,0 +1,197 @@
+📦 WebApplication1
+│
+├── 📁 Areas/
+│   ├── 📁 Admin/                          # Admin Area
+│   │   ├── 📁 Controllers/
+│   │   │   ├── DashboardController.cs
+│   │   │   ├── ProductsController.cs
+│   │   │   ├── CategoriesController.cs
+│   │   │   ├── OrdersController.cs
+│   │   │   ├── UsersController.cs
+│   │   │   ├── PaymentsController.cs
+│   │   │   └── SettingsController.cs
+│   │   ├── 📁 Views/
+│   │   │   ├── _ViewStart.cshtml
+│   │   │   ├── _ViewImports.cshtml
+│   │   │   ├── Shared/
+│   │   │   │   └── Layout.cshtml
+│   │   │   ├── Dashbo_Adminard/
+│   │   │   │   └── Index.cshtml
+│   │   │   ├── Products/
+│   │   │   │   ├── Index.cshtml
+│   │   │   │   ├── Create.cshtml
+│   │   │   │   ├── Edit.cshtml
+│   │   │   │   └── Details.cshtml
+│   │   │   ├── Orders/
+│   │   │   │   ├── Index.cshtml
+│   │   │   │   └── Details.cshtml
+│   │   │   └── Users/
+│   │   │       └── Index.cshtml
+│   │   └── 📁 ViewModels/
+│   │       ├── DashboardViewModel.cs
+│   │       ├── ProductViewModel.cs
+│   │       └── OrderViewModel.cs
+│   │
+│   └── 📁 Customer/                       # Customer Area (Optional)
+│       ├── 📁 Controllers/
+│       │   ├── ProfileController.cs
+│       │   └── OrderHistoryController.cs
+│       └── 📁 Views/
+│           └── Profile/
+│               └── Index.cshtml
+│
+├── 📁 Controllers/                        # Public Controllers
+│   ├── HomeController.cs
+│   ├── ProductsController.cs
+│   ├── CartController.cs
+│   ├── CheckoutController.cs
+│   └── AccountController.cs
+│
+├── 📁 Views/                              # Public Views
+│   ├── _ViewStart.cshtml
+│   ├── _ViewImports.cshtml
+│   ├── Shared/
+│   │   ├── _Layout.cshtml
+│   │   ├── _LoginPartial.cshtml
+│   │   ├── _ProductCard.cshtml
+│   │   └── Error.cshtml
+│   ├── Home/
+│   │   ├── Index.cshtml
+│   │   └── About.cshtml
+│   ├── Products/
+│   │   ├── Index.cshtml              # List products
+│   │   ├── Details.cshtml            # Product detail
+│   │   └── _ProductList.cshtml       # Partial view
+│   ├── Cart/
+│   │   └── Index.cshtml
+│   ├── Checkout/
+│   │   ├── Index.cshtml
+│   │   ├── Confirmation.cshtml
+│   │   └── PaymentCallback.cshtml
+│   └── Account/
+│       ├── Login.cshtml
+│       ├── Register.cshtml
+│       ├── ForgotPassword.cshtml
+│       └── Enable2FA.cshtml
+│
+├── 📁 Models/                             # Entity Models
+│   ├── 📁 Entities/
+│   │   ├── User.cs                    # extends IdentityUser
+│   │   ├── Product.cs
+│   │   ├── Category.cs
+│   │   ├── Order.cs
+│   │   ├── OrderDetail.cs
+│   │   ├── Payment.cs
+│   │   ├── CartItem.cs
+│   │   ├── ProductImage.cs
+│   │   ├── UserTwoFactor.cs
+│   │   └── LoginAttempt.cs
+│   └── 📁 Enums/
+│       ├── OrderStatus.cs
+│       ├── PaymentStatus.cs
+│       ├── PaymentMethod.cs
+│       └── UserRole.cs
+│
+├── 📁 ViewModels/                         # View Models for Controllers
+│   ├── ProductListViewModel.cs
+│   ├── ProductDetailViewModel.cs
+│   ├── CartViewModel.cs
+│   ├── CheckoutViewModel.cs
+│   ├── LoginViewModel.cs
+│   ├── RegisterViewModel.cs
+│   └── OrderHistoryViewModel.cs
+│
+├── 📁 Data/                               # Database Context
+│   ├── ApplicationDbContext.cs
+│   ├── DbInitializer.cs               # Seed data
+│   └── 📁 Migrations/
+│       └── (auto-generated files)
+│
+├── 📁 Services/                           # Business Logic Services
+│   ├── 📁 Interfaces/
+│   │   ├── IProductService.cs
+│   │   ├── IOrderService.cs
+│   │   ├── ICartService.cs
+│   │   ├── IPaymentService.cs
+│   │   ├── IEmailService.cs
+│   │   ├── ISmsService.cs
+│   │   └── ITwoFactorService.cs
+│   └── 📁 Implementations/
+│       ├── ProductService.cs
+│       ├── OrderService.cs
+│       ├── CartService.cs
+│       ├── PaymentService.cs
+│       ├── EmailService.cs
+│       ├── SmsService.cs
+│       └── TwoFactorService.cs
+│
+├── 📁 Repositories/                       # Data Access Layer (Optional)
+│   ├── 📁 Interfaces/
+│   │   ├── IProductRepository.cs
+│   │   ├── IOrderRepository.cs
+│   │   └── IGenericRepository.cs
+│   └── 📁 Implementations/
+│       ├── ProductRepository.cs
+│       ├── OrderRepository.cs
+│       └── GenericRepository.cs
+│
+├── 📁 Middleware/                         # Custom Middleware
+│   ├── RateLimitMiddleware.cs
+│   ├── SecurityHeadersMiddleware.cs
+│   └── AdminAuthorizationMiddleware.cs
+│
+├── 📁 Helpers/                            # Utility Classes
+│   ├── PasswordHasher.cs
+│   ├── SlugGenerator.cs
+│   ├── FileUploadHelper.cs
+│   └── PaginationHelper.cs
+│
+├── 📁 Filters/                            # Action Filters
+│   ├── ValidateModelStateAttribute.cs
+│   └── AdminAuthorizationAttribute.cs
+│
+├── 📁 Extensions/                         # Extension Methods
+│   ├── ServiceExtensions.cs
+│   └── IdentityExtensions.cs
+│
+├── 📁 PaymentGateways/                    # Payment Integration
+│   ├── 📁 VNPay/
+│   │   ├── VNPayConfig.cs
+│   │   ├── VNPayService.cs
+│   │   └── VNPayHelper.cs
+│   ├── 📁 Momo/
+│   │   ├── MomoConfig.cs
+│   │   └── MomoService.cs
+│   └── 📁 PayPal/
+│       └── PayPalService.cs
+│
+├── 📁 wwwroot/                            # Static Files
+│   ├── 📁 css/
+│   │   ├── bootstrap.min.css
+│   │   ├── admin.css
+│   │   └── site.css
+│   ├── 📁 js/
+│   │   ├── jquery.min.js
+│   │   ├── bootstrap.bundle.min.js
+│   │   ├── cart.js
+│   │   └── site.js
+│   ├── 📁 images/
+│   │   ├── 📁 products/
+│   │   ├── 📁 categories/
+│   │   └── logo.png
+│   ├── 📁 lib/                        # Vendor libraries
+│   │   ├── bootstrap/
+│   │   ├── jquery/
+│   │   └── font-awesome/
+│   └── favicon.ico
+│
+├── 📁 Configurations/                     # App Settings
+│   ├── EmailSettings.cs
+│   ├── SmsSettings.cs
+│   ├── PaymentSettings.cs
+│   └── SecuritySettings.cs
+│
+├── 📄 Program.cs                          # Entry point
+├── 📄 appsettings.json                    # Configuration
+├── 📄 appsettings.Development.json
+└── 📄 PickleballStore.Web.csproj

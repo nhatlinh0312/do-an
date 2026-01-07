@@ -1,0 +1,251 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Đăng Ký";
+}
+
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+}
+
+    .auth-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: var(--primary-color);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(206, 1, 11, 0.1);
+        outline: none;
+    }
+
+    .btn-auth {
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+    }
+
+    .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+        color: #ff6b6b;
+        text-decoration: underline;
+    }
+
+    .btn-google {
+        background: #fff;
+        border: 2px solid #db4437;
+        color: #db4437;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-google:hover {
+        background: #db4437;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(219, 68, 55, 0.3);
+    }
+
+    .divider {
+        margin: 1.5rem 0;
+    }
+</style>
+
+<main class="body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                </div>
+                <h1 class="auth-title">Đăng Ký</h1>
+                <p class="auth-subtitle">Tạo tài khoản mới để bắt đầu mua sắm</p>
+            </div>
+
+    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.FullName" class="form-label-custom">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        Họ tên
+                    </label>
+                    <input asp-for="Input.FullName" class="form-control form-control-custom" autocomplete="name" aria-required="true"
+                           placeholder="Nguyễn Văn A" />
+            <span asp-validation-for="Input.FullName" class="text-danger"></span>
+        </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.Email" class="form-label-custom">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        Email
+                    </label>
+                    <input asp-for="Input.Email" class="form-control form-control-custom" autocomplete="username" aria-required="true"
+                   placeholder="name@example.com" />
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.Password" class="form-label-custom">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        Mật khẩu
+                    </label>
+                    <input asp-for="Input.Password" class="form-control form-control-custom" autocomplete="new-password" aria-required="true"
+                           placeholder="Nhập mật khẩu" />
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Input.ConfirmPassword" class="form-label-custom">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        Xác nhận mật khẩu
+                    </label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control form-control-custom" autocomplete="new-password" aria-required="true"
+                           placeholder="Nhập lại mật khẩu" />
+            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+        </div>
+
+                <div class="form-group-custom">
+                    <button id="registerSubmit" type="submit" class="btn btn-auth">
+                        <i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Đăng Ký
+                    </button>
+        </div>
+
+                <div class="auth-links">
+                    <p class="mb-2">
+                        Bạn đã có tài khoản?
+                        <a asp-page="./Login" class="auth-link" asp-route-returnUrl="@Model.ReturnUrl">Đăng Nhập Ngay</a>
+        </p>
+                    <p class="mb-0">
+                        <a asp-page="./ForgotPassword" class="auth-link">Quên Mật Khẩu?</a>
+                    </p>
+                </div>
+    </form>
+
+            @* External Login Section *@
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="mt-4">
+                    <div class="divider d-flex align-items-center my-4">
+                        <div class="flex-grow-1 border-top"></div>
+                        <span class="px-3 text-muted">Hoặc</span>
+                        <div class="flex-grow-1 border-top"></div>
+                    </div>
+
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
+                        <div>
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                @if (provider.Name == "Google")
+                                {
+                                    <button type="submit" class="btn btn-google w-100 py-2 mb-2" name="provider" value="@provider.Name" title="Đăng ký bằng tài khoản @provider.DisplayName">
+                                        <i class="fab fa-google me-2" aria-hidden="true"></i>
+                                        Đăng Ký Với Google
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-outline-secondary w-100 py-2 mb-2" name="provider" value="@provider.Name" title="Đăng ký bằng tài khoản @provider.DisplayName">
+                                        @provider.DisplayName
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,682 @@
+@model List<WebApplication1.Models.Entities.Order>
+@{
+    ViewData["Title"] = "Đơn Hàng Của Tôi";
+}
+
+<style>
+    :root {
+        --order-primary: #dc3545;
+        --order-secondary: #0d6efd;
+        --order-success: #198754;
+        --order-warning: #ffc107;
+        --order-muted: #6c757d;
+        --order-surface: #f8f9fa;
+        --order-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        --transition-base: all 0.3s ease;
+        --transition-smooth: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        --shadow-sm: 0 5px 20px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 10px 40px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 25px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+        scroll-behavior: smooth;
+    }
+
+    .body {
+        padding-top: 1rem;
+        padding-bottom: 4rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%);
+        min-height: 100vh;
+    }
+
+    .page-header {
+        background: var(--order-gradient);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 24px;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .page-header h2 {
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header p {
+        position: relative;
+        z-index: 1;
+        opacity: 0.9;
+    }
+
+    .order-status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition-base);
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .order-status-badge:hover {
+        transform: scale(1.05);
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #fff3cd, #ffe69c);
+        color: #856404;
+        border: 1px solid #ffc107;
+    }
+
+    .status-confirmed {
+        background: linear-gradient(135deg, #cfe2ff, #9ec5fe);
+        color: #084298;
+        border: 1px solid #0d6efd;
+    }
+
+    .status-processing {
+        background: linear-gradient(135deg, #cfe2ff, #9ec5fe);
+        color: #084298;
+        border: 1px solid #0d6efd;
+    }
+
+    .status-shipped {
+        background: linear-gradient(135deg, #e7f3ff, #cfe2ff);
+        color: #0c5aa6;
+        border: 1px solid #0dcaf0;
+    }
+
+    .status-delivered {
+        background: linear-gradient(135deg, #d1e7dd, #a3cfbb);
+        color: #0f5132;
+        border: 1px solid #198754;
+    }
+
+    .status-cancelled {
+        background: linear-gradient(135deg, #f8d7da, #f1aeb5);
+        color: #842029;
+        border: 1px solid #dc3545;
+    }
+
+    .status-returned {
+        background: linear-gradient(135deg, #fff3cd, #ffe69c);
+        color: #856404;
+        border: 1px solid #ffc107;
+    }
+
+    .status-refunded {
+        background: linear-gradient(135deg, #e2e3e5, #d3d4d6);
+        color: #41464b;
+        border: 1px solid #6c757d;
+    }
+
+    .order-card {
+        transition: var(--transition-smooth);
+        border-left: 4px solid transparent;
+        border-radius: 16px;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+
+    .order-card:nth-child(1) { animation-delay: 0.1s; }
+    .order-card:nth-child(2) { animation-delay: 0.2s; }
+    .order-card:nth-child(3) { animation-delay: 0.3s; }
+    .order-card:nth-child(4) { animation-delay: 0.4s; }
+    .order-card:nth-child(5) { animation-delay: 0.5s; }
+
+    .order-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg) !important;
+        border-left-color: var(--order-primary);
+    }
+
+    .order-card-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-bottom: 2px solid #e9ecef;
+        transition: var(--transition-base);
+    }
+
+    .order-card:hover .order-card-header {
+        background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+    }
+
+    .product-mini-card {
+        transition: var(--transition-smooth);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        background: white;
+    }
+
+    .product-mini-card:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--order-primary);
+    }
+
+    .product-mini-card img {
+        transition: var(--transition-base);
+    }
+
+    .product-mini-card:hover img {
+        transform: scale(1.05);
+    }
+
+    .empty-state {
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .empty-state img {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .btn {
+        transition: var(--transition-smooth);
+        border-radius: 12px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: var(--order-gradient);
+        border: none;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-primary:hover {
+        box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-outline-danger {
+        border-width: 2px;
+    }
+
+    .btn-outline-danger:hover {
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .page-header {
+            padding: 2rem;
+        }
+
+        .order-card-header .row > div {
+            margin-bottom: 0.75rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .order-card {
+            border-radius: 12px;
+        }
+
+        .product-mini-card {
+            padding: 0.5rem !important;
+        }
+
+        .product-mini-card img {
+            width: 50px !important;
+            height: 50px !important;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-header {
+            padding: 1.25rem;
+        }
+
+        .empty-state {
+            padding: 3rem 1rem;
+        }
+
+        .order-status-badge {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+        }
+    }
+</style>
+
+<main class="body">
+    <div class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-12">
+                
+                <div class="page-header mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h2 class="fw-bold mb-2 d-flex align-items-center text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 12px;">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                Đơn Hàng Của Tôi
+                            </h2>
+                            <p class="mb-0 text-white-50">Theo dõi và quản lý tất cả đơn hàng của bạn</p>
+                        </div>
+                        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-light d-flex align-items-center px-4" aria-label="Về trang chủ">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                            Về Trang Chủ
+                        </a>
+                    </div>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-start" role="alert">
+                        <img src="~/img/icon/icon-check.svg" alt="Check" style="width: 20px; height: 20px; margin-right: 8px; flex-shrink: 0; margin-top: 2px;" />
+                        <div>@TempData["SuccessMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; flex-shrink: 0; margin-top: 2px;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <div>@TempData["ErrorMessage"]</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (Model == null || !Model.Any())
+                {
+                    <div class="text-center empty-state">
+                        <img src="~/img/icon/icon-bag.svg" alt="Empty" style="width: 80px; height: 80px; opacity: 0.3; margin-bottom: 1rem;" />
+                        <h4 class="fw-bold mb-3">Bạn chưa có đơn hàng nào</h4>
+                        <p class="text-muted mb-4">Hãy khám phá các sản phẩm tuyệt vời của chúng tôi!</p>
+                        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-danger btn-lg px-5 d-flex align-items-center justify-content-center" aria-label="Tiếp tục mua sắm">
+                            <img src="~/img/icon/icon-cart.svg" alt="Cart" style="width: 20px; height: 20px; margin-right: 8px;" />
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var order in Model)
+                        {
+                            <div class="col-12 mb-4">
+                                <div class="card order-card shadow-sm border-0">
+                                    <div class="card-header order-card-header py-3">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                                                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                                                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                                                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                                                    </svg>
+                                                    Mã Đơn Hàng
+                                                </small>
+                                                <strong class="text-danger fs-5">#@order.OrderNumber</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                    </svg>
+                                                    Ngày Đặt
+                                                </small>
+                                                <strong>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                                    <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 14px; height: 14px; margin-right: 4px;" />
+                                                    Tổng Tiền
+                                                </small>
+                                                <strong class="text-danger fs-5">@order.Total.ToString("N0")đ</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block mb-1 d-flex align-items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                                    </svg>
+                                                    Trạng Thái
+                                                </small>
+                                                @{
+                                                    var statusClass = order.Status switch
+                                                    {
+                                                        "Pending" => "status-pending",
+                                                        "Confirmed" => "status-confirmed",
+                                                        "Processing" => "status-processing",
+                                                        "Shipped" => "status-shipped",
+                                                        "Delivered" => "status-delivered",
+                                                        "Cancelled" => "status-cancelled",
+                                                        "Returned" => "status-returned",
+                                                        "Refunded" => "status-refunded",
+                                                        "Success" => "status-confirmed",
+                                                        _ => "status-pending"
+                                                    };
+                                                    var statusIconSvg = order.Status switch
+                                                    {
+                                                        "Pending" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><polyline points='12 6 12 12 16 14'></polyline></svg>",
+                                                        "Confirmed" => "<img src='/img/icon/icon-check.svg' alt='Check' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        "Processing" => "<img src='/img/icon/icon-bag.svg' alt='Box' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        "Shipped" => "<img src='/img/icon/icon-truck.svg' alt='Shipping' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        "Delivered" => "<img src='/img/icon/icon-check.svg' alt='Delivered' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        "Cancelled" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><line x1='15' y1='9' x2='9' y2='15'></line><line x1='9' y1='9' x2='15' y2='15'></line></svg>",
+                                                        "Returned" => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><path d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'></path><path d='M21 3v5h-5'></path><path d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'></path><path d='M3 21v-5h5'></path></svg>",
+                                                        "Refunded" => "<img src='/img/icon/icon-money.svg' alt='Refund' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        "Success" => "<img src='/img/icon/icon-check.svg' alt='Check' style='width: 16px; height: 16px; margin-right: 4px;' />",
+                                                        _ => "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='margin-right: 4px;'><circle cx='12' cy='12' r='10'></circle><polyline points='12 6 12 12 16 14'></polyline></svg>"
+                                                    };
+                                                    var statusText = order.Status switch
+                                                    {
+                                                        "Pending" => "Chờ Duyệt",
+                                                        "Confirmed" => "Đã Xác Nhận",
+                                                        "Processing" => "Đang Xử Lý",
+                                                        "Shipped" => "Đã Giao Vận",
+                                                        "Delivered" => "Đã Giao Hàng",
+                                                        "Cancelled" => "Đã Hủy",
+                                                        "Returned" => "Đã Hoàn Trả",
+                                                        "Refunded" => "Đã Hoàn Tiền",
+                                                        "Success" => "Đã Xác Nhận",
+                                                        _ => order.Status
+                                                    };
+                                                }
+                                                <span class="order-status-badge @statusClass d-flex align-items-center">
+                                                    @Html.Raw(statusIconSvg)
+                                                    @statusText
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-9">
+                                                <h6 class="mb-3 fw-bold d-flex align-items-center">
+                                                    <img src="~/img/icon/icon-bag.svg" alt="Box" style="width: 20px; height: 20px; margin-right: 8px;" />
+                                                    Sản Phẩm:
+                                                </h6>
+                                                <div class="d-flex flex-wrap gap-3">
+                                                    @foreach (var detail in order.OrderDetails.Take(3))
+                                                    {
+                                                        <div class="product-mini-card d-flex align-items-center gap-2 rounded p-2">
+                                                            <img src="@detail.ProductImage" alt="@detail.ProductName" width="60" height="60" class="img-thumbnail rounded" loading="lazy">
+                                                            <div>
+                                                                <small class="d-block fw-bold">@detail.ProductName</small>
+                                                                <small class="text-muted d-flex align-items-center">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                                    </svg>
+                                                                    @detail.Quantity
+                                                                </small>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    @if (order.OrderDetails.Count > 3)
+                                                    {
+                                                        <div class="d-flex align-items-center product-mini-card rounded p-2">
+                                                            <span class="text-muted fw-bold d-flex align-items-center">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                                </svg>
+                                                                + @(order.OrderDetails.Count - 3) sản phẩm khác
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <div class="mt-3 p-2 bg-light rounded">
+                                                    <small class="text-muted d-flex align-items-start gap-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0;">
+                                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                                            <circle cx="12" cy="10" r="3"></circle>
+                                                        </svg>
+                                                        <span>
+                                                            <strong>Địa chỉ giao hàng:</strong><br>
+                                                            @order.ShippingAddress
+                                                        </span>
+                                                    </small>
+                                                </div>
+
+                                                @if (!string.IsNullOrEmpty(order.Note))
+                                                {
+                                                    <div class="mt-2 p-2 bg-light rounded">
+                                                        <small class="text-muted d-flex align-items-start gap-2">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc107" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 2px; flex-shrink: 0;">
+                                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                                            </svg>
+                                                            <span>
+                                                                <strong>Ghi chú:</strong><br>
+                                                                @order.Note
+                                                            </span>
+                                                        </small>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="col-md-3 d-flex flex-column gap-2 justify-content-center">
+                                                <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-primary w-100 d-flex align-items-center justify-content-center" aria-label="Xem chi tiết đơn hàng @order.OrderNumber">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                        <circle cx="12" cy="12" r="3"></circle>
+                                                    </svg>
+                                                    Xem Chi Tiết
+                                                </a>
+                                                @if (order.Status == "Pending" || order.Status == "Success")
+                                                {
+                                                    <button type="button" class="btn btn-outline-danger w-100 btn-cancel-order d-flex align-items-center justify-content-center"
+                                                            data-order-id="@order.Id" data-order-number="@order.OrderNumber"
+                                                            aria-label="Hủy đơn hàng @order.OrderNumber">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                        </svg>
+                                                        Hủy Đơn Hàng
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (order.Payments != null && order.Payments.Any())
+                                    {
+                                        var payment = order.Payments.FirstOrDefault();
+                                        @if (payment != null)
+                                        {
+                                            <div class="card-footer bg-light py-3">
+                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                                    <small class="text-muted d-flex align-items-center gap-2">
+                                                        <img src="~/img/icon/icon-payment.svg" alt="Payment" style="width: 18px; height: 18px;" />
+                                                        <span>
+                                                            <strong>Thanh toán:</strong>
+                                                            @(payment.PaymentMethod == "COD" ? "Thanh Toán Khi Nhận Hàng" : payment.PaymentMethod)
+                                                        </span>
+                                                    </small>
+                                                    @{
+                                                        var paymentStatusClass = payment.Status switch
+                                                        {
+                                                            "Success" => "bg-success",
+                                                            "Failed" => "bg-danger",
+                                                            "Cancelled" => "bg-secondary",
+                                                            "Refunded" => "bg-info",
+                                                            _ => "bg-warning"
+                                                        };
+                                                        var paymentStatusText = payment.Status switch
+                                                        {
+                                                            "Success" => "Đã thanh toán",
+                                                            "Failed" => "Thanh toán thất bại",
+                                                            "Cancelled" => "Đã hủy",
+                                                            "Refunded" => "Đã hoàn tiền",
+                                                            _ => "Chờ thanh toán"
+                                                        };
+                                                    }
+                                                    <span class="badge @paymentStatusClass d-flex align-items-center">
+                                                        @if (payment.Status == "Success")
+                                                        {
+                                                            <img src="~/img/icon/icon-check.svg" alt="Check" style="width: 16px; height: 16px; margin-right: 4px;" />
+                                                        }
+                                                        else if (payment.Status == "Failed" || payment.Status == "Cancelled")
+                                                        {
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                                <circle cx="12" cy="12" r="10"></circle>
+                                                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                                                            </svg>
+                                                        }
+                                                        else
+                                                        {
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                                                <circle cx="12" cy="12" r="10"></circle>
+                                                                <polyline points="12 6 12 12 16 14"></polyline>
+                                                            </svg>
+                                                        }
+                                                        @paymentStatusText
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.btn-cancel-order').click(function () {
+                var orderId = $(this).data('order-id');
+                var orderNumber = $(this).data('order-number');
+
+                Swal.fire({
+                    title: 'Xác nhận hủy đơn hàng',
+                    text: 'Bạn có chắc muốn hủy đơn hàng #' + orderNumber + '?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Hủy đơn hàng',
+                    cancelButtonText: 'Không'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '@Url.Action("CancelOrder", "OrderHistory")',
+                    type: 'POST',
+                    data: {
+                        id: orderId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            if (typeof showSuccess === 'function') {
+                                showSuccess(response.message);
+                                setTimeout(() => location.reload(), 1500);
+                            } else {
+                                alert(response.message);
+                                location.reload();
+                            }
+                        } else {
+                            if (typeof showError === 'function') {
+                                showError(response.message || 'Có lỗi xảy ra');
+                            } else {
+                                alert(response.message);
+                            }
+                        }
+                    },
+                    error: function () {
+                        if (typeof showError === 'function') {
+                            showError('Có lỗi xảy ra. Vui lòng thử lại.');
+                        } else {
+                            alert('Có lỗi xảy ra. Vui lòng thử lại.');
+                        }
+                    }
+                });
+                });
+            });
+        });
+    </script>
+
+    @Html.AntiForgeryToken()
+}

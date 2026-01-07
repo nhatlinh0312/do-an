@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "Thanh Toán Thất Bại";
+    var orderNumber = ViewBag.OrderNumber;
+    var orderId = ViewBag.OrderId;
+    var totalAmount = ViewBag.TotalAmount;
+    var paymentMethod = ViewBag.PaymentMethod as string ?? "MOMO";
+    var resultCode = ViewBag.ResultCode;
+    var message = ViewBag.Message as string;
+    var failureReason = ViewBag.FailureReason as string;
+}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="fa-solid fa-circle-xmark text-danger" style="font-size: 5rem;"></i>
+                    </div>
+
+                    <h2 class="text-danger fw-bold mb-3">Thanh Toán Thất Bại!</h2>
+                    @if (!string.IsNullOrEmpty(message))
+                    {
+                        <p class="text-muted mb-4">@message</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-4">
+                            Rất tiếc, giao dịch thanh toán của bạn không thành công.
+                        </p>
+                    }
+
+                    <div class="alert alert-danger mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Mã Đơn Hàng:</strong>
+                            <span class="badge bg-secondary fs-6">@orderNumber</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Tổng Tiền:</strong>
+                            <span class="text-danger fs-5 fw-bold">@totalAmount.ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Phương Thức Thanh Toán:</strong>
+                            <span class="badge bg-info text-dark">@paymentMethod</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>Trạng Thái:</strong>
+                            <span class="badge bg-danger">Đã Hủy</span>
+                        </div>
+                    </div>
+
+                    @if (resultCode != null)
+                    {
+                        <div class="alert alert-danger">
+                            <strong><i class="fa-solid fa-exclamation-triangle me-2"></i>Mã lỗi MOMO:</strong>
+                            <span class="badge bg-danger ms-2">@resultCode</span>
+                            @if (!string.IsNullOrEmpty(message))
+                            {
+                                <p class="mb-0 mt-2">@message</p>
+                            }
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(failureReason))
+                    {
+                        <div class="alert alert-warning">
+                            <strong><i class="fa-solid fa-exclamation-triangle me-2"></i>Lý do:</strong>
+                            <p class="mb-0 mt-2">@failureReason</p>
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <i class="fa-solid fa-info-circle me-2"></i>
+                        Đơn hàng của bạn đã bị hủy do thanh toán không thành công.
+                        Vui lòng thử lại hoặc chọn phương thức thanh toán khác.
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-muted mb-4">
+                            Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi qua hotline hoặc email để được hỗ trợ.
+                        </p>
+
+                        <div class="d-flex gap-3 justify-content-center">
+                            <a asp-area="Customer" asp-controller="CartItems" asp-action="Index" class="btn btn-primary btn-lg">
+                                <i class="fa-solid fa-cart-shopping"></i> Quay Lại Giỏ Hàng
+                            </a>
+                            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa-solid fa-home"></i> Về Trang Chủ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Thanh toán thất bại!',
+            text: 'Đơn hàng của bạn đã bị hủy.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#dc3545'
+        });
+    </script>
+}
+

@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- CSS của TokyoLife -->
+    <link rel="stylesheet" href="~/css/custom.css" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏓</text></svg>" type="image/svg+xml" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- SweetAlert2 - dùng CDN ổn định, tương thích HTTP/HTTPS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            /* Đảm bảo không có overflow ảnh hưởng đến sticky header */
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            /* Đảm bảo body không ảnh hưởng đến sticky */
+            position: relative;
+        }
+
+        .main-wrapper {
+            flex: 1 0 auto;
+            /* Đảm bảo content không bị che bởi sticky header */
+            position: relative;
+        }
+
+        .footer {
+            flex-shrink: 0;
+        }
+        
+        /* Đảm bảo header container không ảnh hưởng đến sticky */
+        body > div:first-child {
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <partial name="_Header" />
+
+    <div class="main-wrapper">
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+
+    <partial name="_Footer" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 CDN - load TRƯỚC utils.js và các script gọi Swal -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/utils.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/search.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

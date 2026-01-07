@@ -1,0 +1,128 @@
+@model WebApplication1.Areas.Admin.ViewModels.CouponViewModel
+@{
+    var isEdit = ViewBag.IsEdit as bool? ?? false;
+    var codeReadonly = isEdit && Model.UsedCount > 0;
+}
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <label asp-for="Code" class="form-label fw-semibold">Mã giảm giá <span class="text-danger">*</span></label>
+        <div class="input-group">
+            <input asp-for="Code" class="form-control text-uppercase" placeholder="VD: SUMMER2025" readonly="@(codeReadonly ? "readonly" : null)" />
+            <button class="btn btn-outline-secondary" type="button" id="btnGenerateCode" disabled="@(codeReadonly ? "disabled" : null)">
+                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Tạo mã
+            </button>
+        </div>
+        <span asp-validation-for="Code" class="text-danger"></span>
+        @if (codeReadonly)
+        {
+            <small class="text-muted fst-italic">Không thể đổi mã vì đã có lượt sử dụng.</small>
+        }
+    </div>
+    <div class="col-xl-6">
+        <label asp-for="Name" class="form-label fw-semibold">Tên hiển thị <span class="text-danger">*</span></label>
+        <input asp-for="Name" class="form-control" placeholder="Nhập tên mã giảm giá" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold">Mô tả</label>
+        <textarea asp-for="Description" rows="2" class="form-control" placeholder="Mô tả ngắn gọn về mã giảm giá"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label fw-semibold">Loại giảm giá <span class="text-danger">*</span></label>
+        <div class="d-flex align-items-center gap-3">
+            <div class="form-check">
+                <input class="form-check-input discount-type" type="radio" name="DiscountType" value="Percentage"
+                       @(Model.DiscountType == "Percentage" ? "checked" : "") id="discountPercentage">
+                <label class="form-check-label" for="discountPercentage">Phần trăm (%)</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input discount-type" type="radio" name="DiscountType" value="FixedAmount"
+                       @(Model.DiscountType == "FixedAmount" ? "checked" : "") id="discountFixed">
+                <label class="form-check-label" for="discountFixed">Số tiền (VNĐ)</label>
+            </div>
+        </div>
+        <span asp-validation-for="DiscountType" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="DiscountValue" class="form-label fw-semibold">Giá trị giảm <span class="text-danger">*</span></label>
+        <div class="input-group">
+            <input asp-for="DiscountValue" type="number" step="0.01" min="0" class="form-control" placeholder="Nhập giá trị giảm" />
+            <span class="input-group-text" id="discountUnitText">@((Model.DiscountType == "FixedAmount") ? "VNĐ" : "%")</span>
+        </div>
+        <span asp-validation-for="DiscountValue" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4 percentage-only @(Model.DiscountType == "Percentage" ? "" : "d-none")">
+        <label asp-for="MaximumDiscountAmount" class="form-label fw-semibold">Giảm tối đa (VNĐ)</label>
+        <input asp-for="MaximumDiscountAmount" type="number" min="0" class="form-control" placeholder="Giới hạn giảm tối đa" />
+        <span asp-validation-for="MaximumDiscountAmount" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="MinimumOrderAmount" class="form-label fw-semibold">Đơn hàng tối thiểu (VNĐ)</label>
+        <input asp-for="MinimumOrderAmount" type="number" min="0" class="form-control" placeholder="Không bắt buộc" />
+        <span asp-validation-for="MinimumOrderAmount" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="UsageLimit" class="form-label fw-semibold">Tổng lượt sử dụng</label>
+        <input asp-for="UsageLimit" type="number" min="1" class="form-control" placeholder="Không giới hạn nếu để trống" />
+        <span asp-validation-for="UsageLimit" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="UsageLimitPerUser" class="form-label fw-semibold">Số lần mỗi người dùng</label>
+        <input asp-for="UsageLimitPerUser" type="number" min="1" class="form-control" placeholder="Không giới hạn nếu để trống" />
+        <span asp-validation-for="UsageLimitPerUser" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="StartDate" class="form-label fw-semibold">Ngày bắt đầu <span class="text-danger">*</span></label>
+        <input asp-for="StartDate" type="datetime-local" class="form-control"
+               value="@(Model.StartDate.ToString("yyyy-MM-ddTHH:mm"))" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="EndDate" class="form-label fw-semibold">Ngày kết thúc <span class="text-danger">*</span></label>
+        <input asp-for="EndDate" type="datetime-local" class="form-control"
+               value="@(Model.EndDate.ToString("yyyy-MM-ddTHH:mm"))" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label fw-semibold">Trạng thái hiển thị</label>
+        <div class="form-check form-switch">
+            <input asp-for="IsPublic" class="form-check-input" type="checkbox" role="switch" id="isPublicSwitch">
+            <label class="form-check-label" for="isPublicSwitch">
+                @((Model.IsPublic ? "Public" : "Private"))
+            </label>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label fw-semibold">Kích hoạt</label>
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="isActiveSwitch">
+            <label class="form-check-label" for="isActiveSwitch">
+                @(Model.IsActive ? "Đang kích hoạt" : "Đang tắt")
+            </label>
+        </div>
+    </div>
+
+    @if (isEdit)
+    {
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Lượt đã sử dụng</label>
+            <div class="alert alert-light border fw-bold mb-0">
+                @Model.UsedCount/@(Model.UsageLimit?.ToString() ?? "∞")
+            </div>
+        </div>
+    }
+</div>
+

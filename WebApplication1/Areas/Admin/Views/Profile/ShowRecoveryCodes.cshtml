@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Mã khôi phục";
+    ViewData["ActivePage"] = WebApplication1.Helpers.ManageNavPages.TwoFactorAuthentication;
+    var recoveryCodes = ViewData["RecoveryCodes"] as string[];
+}
+
+<div class="content p-0">
+    <div class="container mt-4 mb-4">
+        <h1>Cài đặt tài khoản</h1>
+        <div>
+            <h2>Thay đổi cài đặt tài khoản của bạn</h2>
+            <hr />
+            <div class="row">
+                <div class="col-md-3">
+                    <partial name="_ManageNav" />
+                </div>
+                <div class="col-md-9">
+                    <h3>@ViewData["Title"]</h3>
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="alert alert-warning" role="alert">
+                                <p>
+                                    <strong>Lưu những mã khôi phục ở nơi an toàn.</strong>
+                                </p>
+                                <p>
+                                    Nếu bạn mất thiết bị và không có mã khôi phục, bạn sẽ mất quyền truy cập vào tài khoản của mình.
+                                </p>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    @if (recoveryCodes != null && recoveryCodes.Length > 0)
+                                    {
+                                        <div class="mb-3">
+                                            <strong>Mã khôi phục của bạn:</strong>
+                                        </div>
+                                        @for (var row = 0; row < recoveryCodes.Length; row += 2)
+                                        {
+                                            <div class="mb-2">
+                                                <code class="bg-light p-2 rounded d-inline-block me-2" style="font-size: 1.1em;">@recoveryCodes[row]</code>
+                                                @if (row + 1 < recoveryCodes.Length)
+                                                {
+                                                    <code class="bg-light p-2 rounded d-inline-block" style="font-size: 1.1em;">@recoveryCodes[row + 1]</code>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-danger">
+                                            Không có mã khôi phục nào được tạo.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <a asp-area="Admin" asp-controller="Profile" asp-action="TwoFactorAuthentication" class="btn btn-danger">
+                                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

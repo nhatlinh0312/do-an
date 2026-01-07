@@ -1,0 +1,326 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<WebApplication1.Models.Entities.User> UserManager
+
+@{
+    // Layout = "_Layout"; // Removed to use standalone admin layout
+    ViewData["Title"] = "Trang chủ Admin";
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrEmpty(currentUser?.FullName) ? currentUser.FullName : currentUser?.Email ?? User.Identity?.Name ?? "Admin";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Admin Panel</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css">
+    <link rel="shortcut icon" href="~/img/icon/favicon.webp" type="image/x-icon">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2: dùng CDN đảm bảo luôn có thư viện trên môi trường dev -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jQuery (trước utils.js & site.js) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+</head>
+
+<body>
+    @Html.AntiForgeryToken()
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="expand shadow-sm border-end">
+            <div class="d-flex align-items-center justify-content-between pe-4">
+                <button class="toggle-btn" type="button" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="sidebar-logo">
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        <img src="~/img/icon/logo.webp" class="img-fluid" alt="Logo">
+                    </a>
+                </div>
+            </div>
+            <ul class="sidebar-nav d-flex flex-column gap-3">
+                <li class="sidebar-item">
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="sidebar-link">
+                        <i class="fa-solid fa-home"></i>
+                        <span>Trang Chủ</span>
+                    </a>
+                </li>
+                @* CHỈ ADMIN mới thấy menu Người Dùng *@
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="sidebar-item">
+                        <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                            data-bs-target="#auth" aria-expanded="false" aria-controls="auth">
+                            <i class="fa-solid fa-user-group"></i>
+                            <span>Người Dùng</span>
+                        </a>
+                        <ul id="auth" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                            <li class="sidebar-item">
+                                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="sidebar-link">Khách
+                                    Hàng</a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a asp-area="Admin" asp-controller="Users" asp-action="Administrators"
+                                    class="sidebar-link">Quản Trị Viên</a>
+                            </li>
+                            <li class="sidebar-item">
+                                <a asp-area="Admin" asp-controller="Users" asp-action="Create" class="sidebar-link">Thêm
+                                    Mới</a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                        data-bs-target="#category" aria-expanded="false" aria-controls="category">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Danh Mục</span>
+                    </a>
+                    <ul id="category" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="sidebar-link">Quản
+                                Lý Danh Mục</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Categories" asp-action="Create"
+                                class="sidebar-link">Thêm Danh Mục Mới</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                        data-bs-target="#product" aria-expanded="false" aria-controls="product">
+                        <i class="fa-brands fa-slack"></i>
+                        <span>Sản Phẩm</span>
+                    </a>
+                    <ul id="product" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="sidebar-link">Quản
+                                Lý Sản Phẩm</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Create" class="sidebar-link">Thêm
+                                Sản Phẩm</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                        data-bs-target="#order" aria-expanded="false" aria-controls="order">
+                        <i class="fa-solid fa-money-bills"></i>
+                        <span>Đơn Hàng</span>
+                    </a>
+                    <ul id="order" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="sidebar-link">Quản Lý
+                                Đơn Hàng</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Orders" asp-action="History" class="sidebar-link">Lịch Sử
+                                Trạng Thái</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                       data-bs-target="#coupon" aria-expanded="false" aria-controls="coupon">
+                        <i class="fa-solid fa-ticket"></i>
+                        <span>Mã Giảm Giá</span>
+                    </a>
+                    <ul id="coupon" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Coupon" asp-action="Index" class="sidebar-link">Danh Sách</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Coupon" asp-action="Create" class="sidebar-link">Thêm Mã</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                        data-bs-target="#banner" aria-expanded="false" aria-controls="banner">
+                        <i class="fa-solid fa-image"></i>
+                        <span>Banner</span>
+                    </a>
+                    <ul id="banner" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Banners" asp-action="Index" class="sidebar-link">Quản Lý
+                                Banner</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="Banners" asp-action="Create" class="sidebar-link">Thêm
+                                Banner Mới</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link collapsed has-dropdown" data-bs-toggle="collapse"
+                       data-bs-target="#news" aria-expanded="false" aria-controls="news">
+                        <i class="fa-solid fa-newspaper"></i>
+                        <span>Tin Tức</span>
+                    </a>
+                    <ul id="news" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="News" asp-action="Index" class="sidebar-link">Danh Sách Tin Tức</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="News" asp-action="Create" class="sidebar-link">Thêm Tin Mới</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="NewsCategory" asp-action="Index" class="sidebar-link">Danh Mục Tin Tức</a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a asp-area="Admin" asp-controller="NewsCategory" asp-action="Create" class="sidebar-link">Thêm Danh Mục</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="sidebar-item">
+                    <a class="sidebar-link" asp-area="Admin" asp-controller="Trash" asp-action="Index">
+                        <i class="fa-solid fa-trash"></i>
+                        <span>Thùng Rác</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-link sidebar-link-logout" onclick="logout(); return false;">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Đăng Xuất</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Header -->
+            <header class="w-100 py-3 text-bg-danger shadow-sm">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <h5 class="mb-0 text-white fw-semibold">
+                                <i class="fa-solid fa-gauge-high me-2"></i>Admin Dashboard
+                            </h5>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="dropdown">
+                                <span class="dropdown-toggle d-flex align-items-center gap-2 text-white cursor-pointer" 
+                                      type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                      style="cursor: pointer;">
+                                    <img src="~/img/icon/avatar.png" class="img-fluid rounded-circle border border-light border-2" 
+                                         width="40px" height="40px" style="object-fit: cover;">
+                                    <span class="fw-medium">@displayName</span>
+                                    <i class="fa-solid fa-chevron-down fs-6"></i>
+                                </span>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="Admin" asp-controller="Profile" asp-action="Index">
+                                            <i class="fa-solid fa-user me-2"></i>Thông Tin Cá Nhân
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="#" onclick="logout(); return false;">
+                                            <i class="fa-solid fa-right-from-bracket me-2"></i>Đăng Xuất
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="container-fluid p-0 content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- utils.js: định nghĩa Swal fallback + helper thông báo, cần trước các script dùng Swal -->
+    <script src="~/js/utils.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('expand');
+        }
+
+        function logout() {
+            Swal.fire({
+                title: 'Đăng xuất?',
+                text: 'Bạn có chắc chắn muốn đăng xuất?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Đăng xuất',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#d33'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Tạo form và submit POST request đến Admin Logout action
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '@Url.Action("Logout", "Profile", new { area = "Admin" })';
+
+                    // Thêm antiforgery token
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                    if (token) {
+                        const tokenInput = document.createElement('input');
+                        tokenInput.type = 'hidden';
+                        tokenInput.name = '__RequestVerificationToken';
+                        tokenInput.value = token.value;
+                        form.appendChild(tokenInput);
+                    } else {
+                        // Nếu không tìm thấy token, lấy từ meta tag hoặc tạo mới
+                        const metaToken = document.querySelector('meta[name="__RequestVerificationToken"]');
+                        if (metaToken) {
+                            const tokenInput = document.createElement('input');
+                            tokenInput.type = 'hidden';
+                            tokenInput.name = '__RequestVerificationToken';
+                            tokenInput.value = metaToken.content;
+                            form.appendChild(tokenInput);
+                        }
+                    }
+
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+
+        // Auto collapse sidebar on small screens
+        if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.remove('expand');
+        }
+
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

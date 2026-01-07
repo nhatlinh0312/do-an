@@ -1,0 +1,7 @@
+@model IEnumerable<WebApplication1.Models.Entities.Category>
+
+<li><a class="dropdown-item" asp-area="Customer" asp-controller="Products" asp-action="Index">Tất Cả Sản Phẩm</a></li>
+@foreach (var category in Model)
+{
+    <li><a class="dropdown-item" asp-area="Customer" asp-controller="Products" asp-action="Index" asp-route-categorySlug="@category.Slug">@category.Name</a></li>
+}

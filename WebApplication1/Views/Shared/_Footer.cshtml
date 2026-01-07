@@ -1,0 +1,486 @@
+﻿<style>
+    /* ===========================
+       FOOTER - PICKLEBALL STORE
+       Giao diện hiện đại, đậm chất thể thao
+       =========================== */
+
+    :root {
+        --footer-bg: linear-gradient(135deg, #050816 0%, #090c1f 40%, #111827 100%);
+        --footer-accent: #dc3545;
+        --footer-accent-soft: rgba(220, 53, 69, 0.1);
+        --footer-text: #e5e7eb;
+        --footer-text-muted: #9ca3af;
+        --footer-border-soft: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Khối footer tổng */
+    .footer {
+        background: var(--footer-bg);
+        color: var(--footer-text);
+        margin-top: 4rem;
+        padding-top: 3rem;
+        padding-bottom: 0;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.7);
+        border-top: 1px solid var(--footer-border-soft);
+    }
+
+    /* Hiệu ứng gradient mờ ở nền cho hiện đại */
+    .footer::before,
+    .footer::after {
+        content: '';
+        position: absolute;
+        border-radius: 999px;
+        filter: blur(60px);
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .footer::before {
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle at center, rgba(220, 53, 69, 0.5), transparent 70%);
+        top: -60px;
+        left: -40px;
+    }
+
+    .footer::after {
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle at center, rgba(59, 130, 246, 0.45), transparent 70%);
+        bottom: -80px;
+        right: -40px;
+    }
+
+    .footer h6 {
+        color: #ffffff;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        padding-bottom: 0.75rem;
+        display: flex;
+        align-items: center; /* Sửa lỗi CSS: align-items-center -> align-items */
+        justify-content: flex-start;
+        gap: 0.5rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    .footer h6::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(90deg, #dc3545, #ff6b6b);
+        border-radius: 2px;
+    }
+
+    .footer h6 i {
+        color: #dc3545;
+        font-size: 1.2rem;
+    }
+
+    .group-ft > a {
+        display: flex;
+        align-items-center;
+        gap: 0.5rem;
+        color: var(--footer-text-muted);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        padding: 0.55rem 0;
+        border-radius: 5px;
+        padding-left: 0.5rem;
+        position: relative;
+    }
+
+    .group-ft > a:hover {
+        color: #ffffff;
+        background: var(--footer-accent-soft);
+        transform: translateX(4px);
+        padding-left: 1rem;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    }
+
+    .group-ft > a i {
+        color: #dc3545;
+        font-size: 0.9rem;
+        width: 18px;
+        text-align: center;
+    }
+
+    .group-ft > a span {
+        color: inherit;
+    }
+
+    /* Đưa toàn bộ icon dạng ảnh trong footer về cùng tông đỏ thương hiệu */
+    .footer .group-ft img,
+    .footer .ft-left img {
+        filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(7498%) hue-rotate(346deg) brightness(95%) contrast(86%);
+    }
+
+    /* Các icon/Logo cần giữ nguyên màu gốc trong footer */
+    .footer img.footer-original {
+        filter: none !important;
+    }
+
+    .group-top {
+        background: rgba(15, 23, 42, 0.9);
+        padding: 1rem;
+        border-radius: 10px;
+        border-left: 3px solid var(--footer-accent);
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.45);
+    }
+
+    .group-top:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(5px);
+    }
+
+    .group-top span {
+        display: flex;
+        align-items-center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .group-top span i {
+        color: #dc3545;
+        width: 20px;
+    }
+
+    /* Social Media Icons */
+    .icon-socia {
+        gap: 1rem;
+    }
+
+    .icon-footer-custom {
+        width: 50px;
+        height: 50px;
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.65);
+    }
+
+    .icon-footer-custom:hover {
+        background: linear-gradient(135deg, #dc3545, #f97373);
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 10px 28px rgba(220, 53, 69, 0.5);
+        border-color: rgba(248, 250, 252, 0.8);
+    }
+
+    /* QR Code and App Store */
+    .ft-right img {
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+
+    .ft-right img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Company Info */
+    .ft-left p {
+        color: var(--footer-text-muted);
+        display: flex;
+        align-items-center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .ft-left p i {
+        color: #dc3545;
+        width: 20px;
+    }
+
+    .ft-left strong {
+        color: #ffffff;
+    }
+
+    .ft-left svg,
+    .ft-left img {
+        flex-shrink: 0;
+    }
+
+    .ft-left span {
+        line-height: 1.5;
+    }
+
+    /* Border */
+    .footer .border-bottom {
+        border-color: var(--footer-border-soft) !important;
+    }
+
+    /* Copyright */
+    .copyright {
+        background: linear-gradient(135deg, #020617 0%, #020617 40%, #030712 100%);
+        padding: 1rem 0;
+        margin-top: 2rem;
+        border-top: 1px solid var(--footer-border-soft);
+    }
+
+    .copyright span {
+        color: var(--footer-text-muted);
+    }
+
+    .copyright span:first-child {
+        color: var(--footer-accent);
+        font-size: 1.1rem;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .footer {
+            padding-top: 2.5rem;
+        }
+
+        .footer h6 {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .icon-footer-custom {
+            width: 40px;
+            height: 40px;
+        }
+
+        .group-top {
+            padding: 0.75rem;
+        }
+
+        .footer .row.border-bottom > div {
+            text-align: left;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-inline: 1.25rem;
+        }
+    }
+</style>
+
+<footer class="footer w-100 mt-5">
+    <div class="container">
+        <div class="row border-bottom py-4 row-gap-4">
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">
+                    <img src="~/img/icon/logo.webp" alt="Store" class="footer-original" style="width: 20px; height: 20px;" />
+                    <span>VỀ PICKLEBALL STORE</span>
+                </h6>
+
+                <div class="group-ft">
+                    <a href="#" class="d-block fw-light mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <span>Giới thiệu về chúng tôi</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-like.svg" alt="Star" class="footer-original" style="width: 18px; height: 18px;" />
+                        <span>Tại sao chọn chúng tôi</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        <span>Hệ thống cửa hàng</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                            <path d="M18 14h-8"></path>
+                            <path d="M15 18h-5"></path>
+                            <path d="M10 6h8v4h-8V6Z"></path>
+                        </svg>
+                        <span>Tin tức Pickleball</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">
+                    <img src="~/img/icon/icon-support.svg" alt="Support" style="width: 20px; height: 20px;" />
+                    <span>HỖ TRỢ KHÁCH HÀNG</span>
+                </h6>
+
+                <div class="group-ft">
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/logo.webp" alt="Racket" class="footer-original" style="width: 18px; height: 18px;" />
+                        <span>Hướng dẫn chọn vợt</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-cart.svg" alt="Cart" style="width: 18px; height: 18px;" />
+                        <span>Hướng dẫn đặt hàng</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-payment.svg" alt="Payment" style="width: 18px; height: 18px;" />
+                        <span>Phương thức thanh toán</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-tracking.svg" alt="Tracking" style="width: 18px; height: 18px;" />
+                        <span>Theo dõi đơn hàng</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>CHÍNH SÁCH</span>
+                </h6>
+
+                <div class="group-ft">
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-truck.svg" alt="Truck" style="width: 18px; height: 18px;" />
+                        <span>Chính sách vận chuyển</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M3 21v-5h5"></path>
+                        </svg>
+                        <span>Chính sách đổi trả</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                        </svg>
+                        <span>Điều kiện & Điều khoản</span>
+                    </a>
+                    <a href="#" class="d-block fw-light mb-1">
+                        <img src="~/img/icon/icon-check.svg" alt="Shield" style="width: 18px; height: 18px;" />
+                        <span>Chính sách bảo hành vợt</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 col-sm-6 d-flex flex-column align-items-start justify-content-start gap-2">
+                <h6 class="text-left fw-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>LIÊN HỆ</span>
+                </h6>
+
+                <div class="group-ft">
+                    <div class="group-top">
+                        <span class="d-block fw-bold mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span>Tư Vấn Mua Hàng Online</span>
+                        </span>
+                        <span class="d-block fw-light mb-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span>Hotline: 1900 xxxx</span>
+                        </span>
+                        <span class="d-block fw-light mb-1">
+                            <img src="~/img/icon/icon-gg.svg" alt="Email" style="width: 20px; height: 20px; filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(7498%) hue-rotate(346deg) brightness(95%) contrast(86%);" />
+                            <span>Email: support@pickleballstore.vn</span>
+                        </span>
+                        <span class="d-block fw-light mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span>Giờ làm việc: 8:00 - 21:00 hằng ngày</span>
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row mt-4 py-4 justify-content-start align-items-center">
+            <div class="col-12 ft-left d-flex flex-column gap-2">
+                <p class="mb-0 fs-6 fw-light">
+                    <img src="~/img/icon/logo.webp" alt="Store" class="footer-original" style="width: 20px; height: 20px;" />
+                    <strong>PICKLEBALL STORE</strong> - Chuyên cung cấp vợt Pickleball chính hãng
+                </p>
+                <p class="mb-0 fs-6 fw-light">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>Địa chỉ: Số 123 Đường Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội, Việt Nam</span>
+                </p>
+                <p class="mb-0 fs-6 fw-light">
+                    <img src="~/img/icon/icon-user.svg" alt="User" style="width: 20px; height: 20px;" />
+                    <span>Người đại diện: Nguyễn Minh Tuấn</span>
+                </p>
+                <p class="mb-0 fs-6 fw-light">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <span>Mã số thuế: 0109876543, ngày cấp ĐKKD 15/10/2023. Nơi cấp: Sở Kế hoạch và Đầu tư Hà Nội</span>
+                </p>
+                <p class="mb-0 fs-6 fw-light">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>Điện thoại: 024.xxxx.xxxx</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="copyright d-flex flex-column flex-md-row align-items-center justify-content-center gap-2 py-3">
+        <span class="fw-bold d-flex align-items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M14.31 8l5.74 9.94"></path>
+                <path d="M9.69 8h11.48"></path>
+                <path d="M7.38 12l5.74-9.94"></path>
+                <path d="M9.69 16L3.95 6.06"></path>
+                <path d="M14.31 16H2.83"></path>
+                <path d="M16.62 12l-5.74 9.94"></path>
+            </svg>
+            <span>PICKLEBALL STORE</span>
+        </span>
+        <span class="d-flex align-items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M14.31 8l5.74 9.94"></path>
+                <path d="M9.69 8h11.48"></path>
+                <path d="M7.38 12l5.74-9.94"></path>
+                <path d="M9.69 16L3.95 6.06"></path>
+                <path d="M14.31 16H2.83"></path>
+                <path d="M16.62 12l-5.74 9.94"></path>
+            </svg>
+            <span>Copyright &copy; 2024 | All Rights Reserved</span>
+        </span>
+    </div>
+</footer>

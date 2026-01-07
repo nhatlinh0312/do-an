@@ -1,0 +1,209 @@
+@using WebApplication1.Areas.Admin.ViewModels
+@model UserListViewModel
+
+@{
+    ViewData["Title"] = "Quản Lý Quản Trị Viên";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="content p-0">
+    <div class="shadow-sm px-5 py-3 shadow-lg">
+        <h5 class="mb-0 fw-semibold">Quản Lý Quản Trị Viên</h5>
+    </div>
+
+    <div class="px-5">
+        <div class="d-flex justify-content-between align-items-center mt-5">
+            <a asp-action="Create" class="btn btn-danger">
+                Thêm Quản Trị Viên Mới
+                <i class="fas fa-plus"></i>
+            </a>
+        </div>
+
+        <table class="table table-striped my-5">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tên Người Dùng</th>
+                    <th>Email</th>
+                    <th>Số Điện Thoại</th>
+                    <th>Ngày Tạo</th>
+                    <th>Trạng Thái</th>
+                    <th>Vai Trò</th>
+                    <th>Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Users.Any())
+                {
+                    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                    @foreach (var user in Model.Users)
+                    {
+                        var isCurrentUser = user.Id == currentUserId;
+                        <tr>
+                            <td class="text-center">@(Model.Users.IndexOf(user) + 1)</td>
+                            <td>@user.FullName @(isCurrentUser ? "(Bạn)" : "")</td>
+                            <td>@user.Email</td>
+                            <td>@(string.IsNullOrEmpty(user.PhoneNumber) ? "không" : user.PhoneNumber)</td>
+                            <td>@user.CreatedAtFormatted</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" @(user.IsBlocked ? "" : "checked")
+                                        @(isCurrentUser ? "disabled title='Bạn không thể khóa chính mình'" : "")
+                                        onchange="toggleLockout('@user.Id', this.checked)">
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge @user.RoleBadgeClass">
+                                    @user.RoleDisplay
+                                </span>
+                            </td>
+                            <td>
+                                @if (isCurrentUser)
+                                {
+                                    <button class="btn btn-danger btn-sm" disabled title="Bạn không thể xóa chính mình">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-danger btn-sm" onclick="deleteUser('@user.Id')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                                <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                @* <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a> *@
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            Chưa có quản trị viên nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="w-100 d-flex align-items-center justify-content-center mt-3">
+                @Html.Pagination("Administrators", "Users", Model.CurrentPage, Model.TotalPages)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleLockout(userId, isActive) {
+            // isActive = true nghĩa là checkbox đang bật (tài khoản hoạt động)
+            // isLocked = !isActive (nếu active thì không khóa, ngược lại)
+            fetch(`/Admin/Users/ToggleLockout/${userId}?isLocked=${!isActive}`, {
+                method: 'POST'
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data.success) {
+                        Swal.fire('Lỗi!', data.message, 'error');
+                        location.reload();
+                    }
+                    // Thành công thì không làm gì cả, toggle tự động rồi
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật. Vui lòng thử lại.', 'error');
+                    location.reload();
+                });
+        }
+
+        function deleteUser(id) {
+            Swal.fire({
+                title: 'Xóa quản trị viên?',
+                text: 'Bạn có chắc chắn muốn xóa quản trị viên này? Hành động này không thể hoàn tác.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Lấy AntiForgeryToken từ form hoặc meta tag
+                    let token = '';
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    if (tokenInput) {
+                        token = tokenInput.value;
+                    } else {
+                        const metaToken = document.querySelector('meta[name="__RequestVerificationToken"]');
+                        if (metaToken) {
+                            token = metaToken.getAttribute('content');
+                        }
+                    }
+
+                    // Tạo form data để gửi AntiForgeryToken
+                    const formData = new FormData();
+                    formData.append('__RequestVerificationToken', token);
+
+                    fetch(`/Admin/Users/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token
+                        },
+                        body: formData
+                    })
+                        .then(response => {
+                            // Kiểm tra content type để xử lý JSON hoặc text
+                            const contentType = response.headers.get('content-type');
+                            if (contentType && contentType.includes('application/json')) {
+                                return response.json().then(data => ({ status: response.status, data }));
+                            } else {
+                                return response.text().then(text => ({ status: response.status, text }));
+                            }
+                        })
+                        .then(result => {
+                            if (result.status === 200 && result.data && result.data.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    text: result.data.message || 'Quản trị viên đã được xóa thành công.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                const errorMessage = result.data?.message || result.text || 'Không thể xóa quản trị viên. Vui lòng thử lại.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Lỗi!',
+                                    text: errorMessage
+                                });
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Error:', error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi mạng!',
+                                text: 'Đã có lỗi xảy ra khi gửi yêu cầu. Vui lòng thử lại sau.'
+                            });
+                        });
+                }
+            });
+        }
+    </script>
+}

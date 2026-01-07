@@ -1,0 +1,837 @@
+@model WebApplication1.Areas.Customer.ViewModels.CouponHistoryViewModel
+@{
+    ViewData["Title"] = "Mã Giảm Giá Đã Sử Dụng";
+}
+
+<style>
+    :root {
+        --coupon-primary: #dc3545;       
+        --coupon-secondary: #ff6b6b;
+        --coupon-success: #198754;
+        --coupon-danger: #f5576c;
+        --coupon-warning: #ffc107;
+        --transition-smooth: all 0.3s ease;
+        --transition-base: all 0.2s ease;
+    }
+
+    main.body {
+        background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 45%, #ffffff 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--coupon-primary) 0%, #c82333 100%);
+        color: white;
+        padding: 2.25rem 2rem;
+        border-radius: 22px;
+        margin-bottom: 2.25rem;
+        box-shadow: 0 12px 35px rgba(220, 53, 69, 0.35);
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition-smooth);
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="40" r="1.5" fill="rgba(255,255,255,0.08)"/><circle cx="80" cy="70" r="2.5" fill="rgba(255,255,255,0.12)"/></svg>');
+        animation: rotate360 20s linear infinite;
+        opacity: 0.6;
+    }
+
+    .page-header:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 45px rgba(220, 53, 69, 0.4);
+    }
+
+    .page-header h2 {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        font-size: 2.1rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        position: relative;
+        z-index: 2;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .page-header h2 img {
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    .page-header p {
+        opacity: 0.95;
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 400;
+        position: relative;
+        z-index: 2;
+    }
+
+    .coupon-table-container {
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        transition: var(--transition-smooth);
+        animation: fadeInUp 0.6s ease-out;
+        animation-delay: 0.1s;
+        animation-fill-mode: both;
+    }
+
+    .coupon-table-container:hover {
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    .coupon-table-container table {
+        margin: 0;
+        width: 100%;
+    }
+
+    .coupon-table-container thead {
+        background: linear-gradient(135deg, var(--coupon-primary) 0%, var(--coupon-secondary) 100%);
+        color: white;
+        position: relative;
+    }
+
+    .coupon-table-container thead th {
+        border: none;
+        padding: 1.35rem 1.15rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.8px;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        position: relative;
+        z-index: 2;
+    }
+
+    .coupon-table-container thead th svg,
+    .coupon-table-container thead th img {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+        transition: var(--transition-base);
+    }
+
+    .coupon-table-container tbody tr {
+        transition: var(--transition-base);
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        position: relative;
+    }
+
+    .coupon-table-container tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .coupon-table-container tbody tr:hover {
+        background: linear-gradient(90deg, rgba(220, 53, 69, 0.06) 0%, transparent 100%);
+    }
+
+    .coupon-table-container tbody td {
+        padding: 1.5rem 1.25rem;
+        vertical-align: middle;
+        transition: var(--transition-base);
+    }
+
+    .coupon-table-container tbody tr:hover td {
+        color: #2c3e50;
+    }
+
+    .coupon-code {
+        background: linear-gradient(135deg, var(--coupon-primary) 0%, var(--coupon-secondary) 100%);
+        color: white;
+        padding: 0.65rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        display: inline-block;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.35);
+        transition: var(--transition-smooth);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .coupon-code::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shine 3s linear infinite;
+    }
+
+    .coupon-code:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.45);
+    }
+
+    .order-badge {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 0.65rem 1.25rem;
+        border-radius: 12px;
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.35);
+        transition: var(--transition-smooth);
+        display: inline-block;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .order-badge:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
+    }
+
+    .discount-amount {
+        color: var(--coupon-success);
+        font-weight: 700;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition-base);
+    }
+
+    .discount-amount:hover {
+        transform: scale(1.05);
+        color: #218838;
+    }
+
+    .discount-amount img {
+        filter: drop-shadow(0 2px 4px rgba(40, 167, 69, 0.3));
+        transition: var(--transition-base);
+    }
+
+    .discount-amount:hover img {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    .empty-state {
+        padding: 5rem 2rem;
+        text-align: center;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: 20px;
+        margin: 2rem;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .empty-state-icon,
+    .empty-state img {
+        font-size: 5rem;
+        color: #dee2e6;
+        margin-bottom: 2rem;
+        animation: float 3s ease-in-out infinite, pulse 2s ease-in-out infinite;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        transition: var(--transition-base);
+    }
+
+    .empty-state img {
+        width: 100px !important;
+        height: 100px !important;
+        opacity: 0.4;
+    }
+
+    .empty-state h4 {
+        color: #495057;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 2.5rem;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .empty-state .btn {
+        padding: 0.85rem 2rem;
+        font-weight: 700;
+        border-radius: 14px;
+        transition: var(--transition-smooth);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .empty-state .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .empty-state .btn img {
+        animation: none;
+        width: 18px !important;
+        height: 18px !important;
+        opacity: 1;
+        margin-right: 8px;
+    }
+
+    .pagination-wrapper {
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        padding: 1.75rem 2rem;
+        border-top: 2px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .pagination {
+        margin: 0;
+        gap: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .pagination .page-link {
+        color: #667eea;
+        border: 2px solid #e9ecef;
+        padding: 0.65rem 1.15rem;
+        margin: 0;
+        border-radius: 12px;
+        transition: var(--transition-smooth);
+        font-weight: 600;
+        min-width: 42px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pagination .page-link:hover:not(:disabled) {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+        transform: scale(1.1);
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #adb5bd;
+        cursor: not-allowed;
+        background: #f8f9fa;
+        border-color: #e9ecef;
+        opacity: 0.6;
+    }
+
+    .pagination .page-item.disabled .page-link:hover {
+        transform: none;
+        box-shadow: none;
+        background: #f8f9fa;
+        color: #adb5bd;
+    }
+
+    .pagination .page-link svg {
+        transition: var(--transition-base);
+    }
+
+    .pagination .page-link:hover:not(:disabled) svg {
+        transform: translateX(-2px);
+    }
+
+    .pagination .page-link[asp-route-page*="+"]:hover:not(:disabled) svg {
+        transform: translateX(2px);
+    }
+
+    .info-text {
+        color: #495057;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.95rem;
+    }
+
+    .info-text svg {
+        color: #667eea;
+        transition: var(--transition-base);
+    }
+
+    .info-text:hover svg {
+        transform: rotate(360deg);
+    }
+
+    
+    @@keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 0.4;
+        }
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @@keyframes rotate360 {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes shine {
+        0% {
+            transform: translateX(-100%) translateY(-100%) rotate(45deg);
+        }
+        100% {
+            transform: translateX(100%) translateY(100%) rotate(45deg);
+        }
+    }
+
+    
+    .text-muted {
+        color: #6c757d !important;
+        transition: var(--transition-base);
+    }
+
+    .fw-bold.text-success {
+        color: var(--coupon-success) !important;
+        font-size: 1.15rem;
+    }
+
+    tbody td span {
+        transition: var(--transition-base);
+    }
+
+    tbody tr:hover td span {
+        transform: scale(1.02);
+    }
+
+    
+    @@media (max-width: 992px) {
+        .page-header {
+            padding: 2.5rem 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+        }
+
+        .coupon-table-container thead th,
+        .coupon-table-container tbody td {
+            padding: 1.25rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        main.body {
+            padding: 1rem 0;
+        }
+
+        .page-header {
+            padding: 2rem 1.5rem;
+            border-radius: 20px;
+        }
+
+        .page-header h2 {
+            font-size: 1.75rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header p {
+            font-size: 1rem;
+        }
+
+        .coupon-table-container {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        .coupon-table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .coupon-table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .coupon-table-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .coupon-table-container thead th,
+        .coupon-table-container tbody td {
+            padding: 1rem 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .coupon-code,
+        .order-badge {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .discount-amount {
+            font-size: 1rem;
+        }
+
+        .pagination-wrapper {
+            flex-direction: column;
+            gap: 1.25rem;
+            padding: 1.5rem 1rem;
+        }
+
+        .info-text {
+            font-size: 0.9rem;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pagination .page-link {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.9rem;
+            min-width: 38px;
+        }
+
+        .empty-state {
+            padding: 3rem 1.5rem;
+            margin: 1rem;
+        }
+
+        .empty-state h4 {
+            font-size: 1.25rem;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-header {
+            padding: 1.5rem 1rem;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .page-header h2 img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .coupon-table-container thead th {
+            padding: 0.85rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .coupon-table-container tbody td {
+            padding: 0.85rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .coupon-code {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.8px;
+        }
+
+        .order-badge {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .discount-amount {
+            font-size: 0.95rem;
+        }
+
+        .discount-amount img {
+            width: 14px;
+            height: 14px;
+        }
+
+        .pagination .page-link {
+            padding: 0.4rem 0.7rem;
+            font-size: 0.85rem;
+            min-width: 34px;
+        }
+
+        .empty-state {
+            padding: 2.5rem 1rem;
+        }
+
+        .empty-state img {
+            width: 80px !important;
+            height: 80px !important;
+        }
+    }
+
+    @@media print {
+        main.body {
+            background: white;
+        }
+
+        .page-header {
+            background: white !important;
+            color: black !important;
+            border: 2px solid #000;
+            box-shadow: none;
+        }
+
+        .coupon-table-container {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .pagination-wrapper {
+            display: none !important;
+        }
+    }
+</style>
+
+<main class="body py-4">
+    <div class="container">
+        <section class="page-header">
+            <h2 class="fw-bold mb-1 d-flex align-items-center">
+                <img src="~/img/icon/icon-special.svg" alt="Ticket" style="width: 28px; height: 28px; margin-right: 12px;" />
+                <span>Mã Giảm Giá Đã Sử Dụng</span>
+            </h2>
+            <p>Theo dõi các mã khuyến mãi bạn đã áp dụng gần đây</p>
+        </section>
+
+        <div class="coupon-table-container">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <line x1="4" y1="9" x2="20" y2="9"></line>
+                                    <line x1="4" y1="15" x2="20" y2="15"></line>
+                                    <line x1="10" y1="3" x2="8" y2="21"></line>
+                                    <line x1="16" y1="3" x2="14" y2="21"></line>
+                                </svg>
+                                Mã
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <img src="~/img/icon/icon-special.svg" alt="Tag" style="width: 16px; height: 16px; margin-right: 8px; filter: brightness(0) invert(1);" />
+                                Tên chương trình
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <img src="~/img/icon/icon-bag.svg" alt="Bag" style="width: 16px; height: 16px; margin-right: 8px; filter: brightness(0) invert(1);" />
+                                Đơn hàng
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <line x1="12" y1="2" x2="12" y2="22"></line>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                                Giảm
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 16px; height: 16px; margin-right: 8px; filter: brightness(0) invert(1);" />
+                                Tổng trước giảm
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <img src="~/img/icon/icon-money.svg" alt="Money" style="width: 16px; height: 16px; margin-right: 8px; filter: brightness(0) invert(1);" />
+                                Tổng sau giảm
+                            </th>
+                            <th class="d-flex align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                                Ngày dùng
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <img src="~/img/icon/icon-special.svg" alt="Ticket" class="empty-state-icon" />
+                                    <h4>Chưa có mã giảm giá nào</h4>
+                                    <p>Bạn chưa sử dụng mã giảm giá nào trong lịch sử đơn hàng. Hãy mua sắm để áp dụng các mã khuyến mãi hấp dẫn!</p>
+                                    <a asp-area="Customer" asp-controller="Home" asp-action="Index" 
+                                       class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2">
+                                        <img src="~/img/icon/icon-bag.svg" alt="Shopping" />
+                                        <span>Mua Sắm Ngay</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="coupon-code" title="Mã giảm giá: @item.Code">@item.Code</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold" title="@item.Name">@item.Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="order-badge" title="Đơn hàng #@item.OrderNumber">#@item.OrderNumber</span>
+                                    </td>
+                                    <td>
+                                        <span class="discount-amount d-flex align-items-center" title="Số tiền giảm: @item.DiscountAmount.ToString("N0")đ">
+                                            <img src="~/img/icon/icon-special.svg" alt="Tag" style="width: 18px; height: 18px; margin-right: 6px;" />
+                                            <strong>@item.DiscountAmount.ToString("N0")đ</strong>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted" title="Tổng tiền trước giảm">@item.OrderTotalBeforeDiscount.ToString("N0")đ</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-success" title="Tổng tiền sau giảm">@item.OrderTotalAfterDiscount.ToString("N0")đ</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted d-flex align-items-center" title="Ngày sử dụng: @item.UsedAt.ToString("dd/MM/yyyy HH:mm")">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; flex-shrink: 0;">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <polyline points="12 6 12 12 16 14"></polyline>
+                                            </svg>
+                                            <span>@item.UsedAt.ToString("dd/MM/yyyy")</span>
+                                            <span class="d-none d-md-inline ms-1 text-muted" style="font-size: 0.9rem;">@item.UsedAt.ToString("HH:mm")</span>
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <div class="pagination-wrapper d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="info-text">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <span>Hiển thị @Model.Items.Count/@Model.TotalItems bản ghi</span>
+                    </div>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link d-flex align-items-center justify-content-center" asp-route-page="@(Model.CurrentPage - 1)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </a>
+                            </li>
+                            @{
+                                var startPage = Math.Max(1, Model.CurrentPage - 2);
+                                var endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                            }
+                            @if (startPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-route-page="1">1</a>
+                                </li>
+                                @if (startPage > 2)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                            }
+                            @for (var i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-route-page="@i">@i</a>
+                                </li>
+                            }
+                            @if (endPage < Model.TotalPages)
+                            {
+                                @if (endPage < Model.TotalPages - 1)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                                <li class="page-item">
+                                    <a class="page-link" asp-route-page="@Model.TotalPages">@Model.TotalPages</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link d-flex align-items-center justify-content-center" asp-route-page="@(Model.CurrentPage + 1)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</main>
+

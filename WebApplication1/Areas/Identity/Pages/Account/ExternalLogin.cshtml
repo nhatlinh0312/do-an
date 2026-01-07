@@ -1,0 +1,199 @@
+﻿@page
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = "Hoàn Tất Đăng Ký";
+}
+
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .auth-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-label-custom i {
+        color: var(--primary-color);
+    }
+
+    .form-control-custom {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(206, 1, 11, 0.1);
+        outline: none;
+    }
+
+    .btn-auth {
+        background: linear-gradient(135deg, var(--primary-color), #ff6b6b);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(206, 1, 11, 0.3);
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-left: 4px solid #2196f3;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-box p {
+        margin: 0;
+        color: #1565c0;
+        font-weight: 500;
+    }
+
+    .provider-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+    }
+
+    .provider-badge i {
+        color: #db4437;
+        font-size: 1.2rem;
+    }
+</style>
+
+<main class="body">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
+                </div>
+                <h1 class="auth-title">Hoàn Tất Đăng Ký</h1>
+                <p class="auth-subtitle">Xác nhận thông tin để hoàn tất đăng ký</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger" role="alert">
+                    @Model.ErrorMessage
+                </div>
+            }
+
+            <div class="info-box">
+                <p>
+                    <i class="fa-solid fa-check-circle me-2" aria-hidden="true"></i>
+                    Bạn đã xác thực thành công với <strong>@Model.ProviderDisplayName</strong>.
+                    Vui lòng xác nhận email của bạn để hoàn tất đăng ký.
+                </p>
+            </div>
+
+            @if (Model.ProviderDisplayName == "Google")
+            {
+                <div class="provider-badge">
+                    <i class="fab fa-google" aria-hidden="true"></i>
+                    <span>Đăng ký với Google</span>
+                </div>
+            }
+
+            <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                
+                <div class="form-group-custom">
+                    <label asp-for="Input.Email" class="form-label-custom">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        Email
+                    </label>
+                    <input asp-for="Input.Email" class="form-control form-control-custom" autocomplete="email" 
+                           placeholder="name@example.com" aria-required="true" readonly />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    <small class="text-muted">
+                        <i class="fa-solid fa-info-circle me-1" aria-hidden="true"></i>
+                        Email này được lấy từ tài khoản Google của bạn
+                    </small>
+                </div>
+
+                <div class="form-group-custom">
+                    <button type="submit" class="btn btn-auth">
+                        <i class="fa-solid fa-check-circle me-2" aria-hidden="true"></i>
+                        Hoàn Tất Đăng Ký
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
